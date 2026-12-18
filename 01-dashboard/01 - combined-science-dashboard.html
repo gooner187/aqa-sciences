@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Combined Science</title>
+<script>/* Saved settings: colours, projector, animations, tier. Applied before the page draws so nothing flickers. */
+try{var th=localStorage.getItem("science.theme");if(th&&th!=="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}
+try{if(localStorage.getItem("science.motion")==="off")document.documentElement.classList.add("no-motion");if(localStorage.getItem("science.big")==="on")document.documentElement.classList.add("big");if(localStorage.getItem("science.tier")==="foundation")document.documentElement.classList.add("tier-f")}catch(e){}</script>
+<style>
+:root{
+  --accent:#397fc4;--radius:10px;
+  --sans:Inter,system-ui,"Segoe UI",Arial,sans-serif;
+  --bio:#13a52f;--chem:#d6453a;--phys:#397fc4;--ht:#7c4dff;--ws:#e0a100;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font-family:var(--sans)}
+button{font-family:var(--sans)}
+.app{max-width:1200px;margin:12px auto;padding:12px;background:var(--app);border:1px solid var(--app-border);box-shadow:0 4px 18px #17395718;border-radius:12px;display:flex;flex-direction:column}
+:root.big .app{max-width:1600px}
+header{flex:0 0 auto;height:60px;background:linear-gradient(100deg,#173653,#254d70);border-radius:8px;color:#fff;display:flex;align-items:center;padding:0 20px;gap:14px}
+.logo{width:40px;height:40px;flex:none}
+h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand{text-decoration:none;cursor:pointer;display:inline-block;font:900 13px/1 Inter,system-ui,Arial,sans-serif;letter-spacing:.06em;color:#183956;background:#ffc51c;border:2px solid #111b25;border-radius:7px;padding:4px 7px 4px 8px;transform:rotate(-4deg);box-shadow:2px 2px 0 #111b25}
+:root:not(.no-motion) .brand{transition:transform .15s,box-shadow .15s,background .15s}
+.brand:hover{background:#ffd84d;transform:rotate(-4deg) translateY(-1px);box-shadow:3px 3px 0 #111b25}
+.brand:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.homebtn{border:0;border-radius:8px;background:#ffffff26;color:#fff;font-weight:800;padding:8px 13px;cursor:pointer;font-size:14px;white-space:nowrap}
+.homebtn:hover{background:#ffffff3d}
+.motion-toggle{display:flex;align-items:center;gap:.5em;font:inherit;font-size:13px;font-weight:700;color:#173957;background:#fff;border:2px solid #111;border-radius:999px;padding:.25em .4em .25em .8em;cursor:pointer;flex:none}
+.motion-toggle .track{position:relative;width:2.3em;height:1.3em;border-radius:999px;background:#a7b3ba;flex:none}
+.motion-toggle .knob{position:absolute;top:.15em;left:.15em;width:1em;height:1em;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.25)}
+:root:not(.no-motion) .motion-toggle .track{transition:background 150ms}:root:not(.no-motion) .motion-toggle .knob{transition:transform 150ms}
+.motion-toggle[aria-checked="true"] .track{background:#27a845}.motion-toggle[aria-checked="true"] .knob{transform:translateX(1em)}
+.motion-toggle:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
+
+/* Tier switch: Foundation | Higher */
+.tier{display:flex;align-items:center;background:#fff;border:2px solid #111;border-radius:999px;padding:2px;flex:none}
+.tier button{border:0;background:none;font-size:13px;font-weight:800;color:#173957;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tier button[aria-checked="true"]{background:#173957;color:#fff}
+.tier button.h[aria-checked="true"]{background:var(--ht)}
+.tier button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.tier .short{display:none}
+
+.theme-pick{display:flex;align-items:center;gap:4px;background:#ffffff26;border-radius:999px;padding:4px 6px}
+.theme-pick .lbl{font-size:13px;font-weight:700;color:#dbe9f7;margin:0 4px}
+.theme-pick button{width:26px;height:26px;border-radius:50%;border:2px solid #111b25;cursor:pointer;padding:0;box-shadow:0 2px 0 #0007}
+.theme-pick button[aria-checked="true"]{outline:3px solid #ffc51c;outline-offset:2px}
+.theme-pick button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+:root:not(.no-motion) .theme-pick button{transition:transform .12s}
+.theme-pick button:hover{transform:translateY(-2px)}
+.theme-pick [data-t="light"]{background:linear-gradient(135deg,#fff 50%,#dce9f8 50%)}
+.theme-pick [data-t="soft"]{background:linear-gradient(135deg,#f8f3e7 50%,#d8cbaf 50%)}
+.theme-pick [data-t="dark"]{background:linear-gradient(135deg,#1b2735 50%,#ffd866 50%)}
+.theme-pick [data-t="contrast"]{background:linear-gradient(135deg,#fff 50%,#000 50%)}
+.theme-pick [data-t="blue"]{background:linear-gradient(135deg,#e3eef9 50%,#9fbddc 50%)}
+@media(max-width:1300px){.theme-pick .lbl{display:none}}
+@media(max-width:1000px){#bigToggle span:first-child,#motionToggle span:first-child{display:none}}
+@media(max-width:860px){.brand{display:none}#bigToggle{display:none}.tier .long{display:none}.tier .short{display:inline}}
+@media(max-width:600px){header{padding:0 9px;gap:8px}.homebtn{padding:6px 9px;font-size:12px}.app{margin:0;border-radius:0}.theme-pick{gap:3px;padding:3px 4px}.theme-pick button{width:18px;height:18px}.logo{display:none}h1{font-size:17px}#motionToggle{display:none}.tier button{padding:4px 8px}}
+@media(max-width:600px){.cw{display:none}}
+@media(max-width:360px){.theme-pick{display:none}}
+
+.tool-card{margin-top:12px;flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:16px 20px}
+#view{max-width:1040px;margin:0 auto}
+:root.big #view{zoom:1.25}
+@media(min-width:701px){html,body{height:100%;overflow:hidden}.app{height:calc(100vh - 24px);height:calc(100dvh - 24px)}}
+@media(max-width:700px){.tool-card{padding:12px}}
+:root:not(.no-motion) #view>*{animation:fadeup .3s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- Cards and buttons (same look as the Algorithms dashboard) ---------- */
+.lg-intro{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:14px}
+.lg-intro .ico{width:44px;height:44px;flex:none;border-radius:50%;background:var(--hl);display:grid;place-items:center;font-size:24px}
+.lg-intro h2{margin:0 0 2px;font-size:18px;color:var(--title)}.lg-intro p{margin:0;font-size:14px;color:var(--text2);line-height:1.45}
+.lg-cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lg-cats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.lg-cats,.lg-cats.three{grid-template-columns:1fr}}
+.lg-cats>*{min-width:0}
+.lg-cat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px}
+.lg-category-heading{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--title);margin:0 0 8px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:var(--soft2);color:var(--title);white-space:nowrap}
+.pill.p1{background:#fff1c2;color:#6b4300}.pill.p2{background:#dff6e4;color:#17632b}.pill.p3{background:#e4ecfb;color:#1d4f8c}.pill.p4{background:#ece4ff;color:#4a22c0}
+.lg-btn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lg-btn-grid.one{grid-template-columns:1fr}
+@media(max-width:480px){.lg-btn-grid{grid-template-columns:1fr}}
+.lg-btn{position:relative;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;padding:7px 10px;border-radius:10px;border:2px solid var(--line);background:var(--soft);color:var(--text);cursor:pointer;text-align:left;min-height:56px;font-family:var(--sans);width:100%}
+.lg-btn .gi{width:44px;height:36px;flex:none;display:grid;place-items:center;font-size:24px}
+.lg-btn .tx{min-width:0;flex:1}
+.lg-btn .code{color:var(--text-muted);font-weight:800;margin-right:4px}
+.lg-btn .sub{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-top:2px}
+.lg-btn .tags{position:absolute;top:5px;right:7px;display:flex;gap:4px}
+:root:not(.no-motion) .lg-btn{transition:transform .12s,border-color .12s,box-shadow .12s,background .12s}
+.lg-btn:not(:disabled):hover{border-color:#5b9bd4;background:var(--hover);transform:translateY(-2px);box-shadow:0 4px 0 var(--line)}
+.lg-btn:not(:disabled):active{transform:translateY(1px);box-shadow:none}
+.lg-btn:focus-visible{outline:3px solid #3688ed;outline-offset:2px}
+.lg-btn:disabled{cursor:default;opacity:.62;border-style:dashed}
+.lg-btn.has-tags .tx{padding-right:44px}
+
+/* Small tags */
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;border-radius:6px;padding:2px 6px;line-height:1.3;white-space:nowrap}
+.tag.ht{background:var(--ht);color:#fff}
+.tag.htp{background:#ece4ff;color:#4a22c0}
+.tag.rp{background:#fff1c2;color:#6b4300}
+.tag.soon{background:var(--soft2);color:var(--text-muted)}
+.tag.ready{background:#dff6e4;color:#17632b}
+
+/* Foundation mode: hide anything marked Higher only */
+:root.tier-f .ht-only{display:none!important}
+
+/* Subject cards on the landing screen */
+.subj{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;color:var(--text);font-family:var(--sans);position:relative;overflow:hidden}
+.subj::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c)}
+.subj .big{font-size:44px;line-height:1;margin-top:6px}
+.subj h3{margin:0;font-size:21px;color:var(--title)}
+.subj p{margin:0;font-size:13px;color:var(--text2);line-height:1.45}
+.subj .go{margin-top:auto;align-self:flex-start;font-size:14px;font-weight:800;border-radius:8px;padding:7px 12px;background:var(--c);color:#fff}
+.subj:disabled{cursor:default;border-style:dashed}
+.subj:disabled .go{background:var(--soft2);color:var(--text-muted)}
+.subj:disabled .big,.subj:disabled h3{opacity:.6}
+:root:not(.no-motion) .subj{transition:transform .12s,box-shadow .12s,border-color .12s}
+.subj:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--line);border-color:var(--c)}
+.subj:focus-visible{outline:3px solid #3688ed;outline-offset:2px}
+
+/* Working scientifically bar on the home screen */
+.wsbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:var(--sans);color:var(--text);background:var(--panel);border:2px solid var(--line);border-left:8px solid var(--ws);border-radius:12px;padding:9px 14px;margin-bottom:12px;cursor:pointer}
+.wsbar .ico{font-size:26px;flex:none}
+.wsbar b{color:var(--title);font-size:16px;white-space:nowrap}
+.wsbar .txt{font-size:13px;color:var(--text2);flex:1;min-width:0}
+.wsbar .go{flex:none;font-size:13px;font-weight:800;border-radius:8px;padding:6px 11px;background:var(--ws);color:#2b1d00}
+:root:not(.no-motion) .wsbar{transition:transform .12s,box-shadow .12s,border-color .12s}
+.wsbar:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--line);border-color:var(--ws)}
+.wsbar:focus-visible{outline:3px solid #3688ed;outline-offset:2px}
+@media(max-width:700px){.wsbar{flex-wrap:wrap}.wsbar .txt{flex-basis:100%;order:3}.wsbar .go{margin-left:auto}}
+.card h4{margin:12px 0 6px;font-size:14px;color:var(--title)}
+.ws-statement{font-size:15px;line-height:1.55;color:var(--text);margin:0;padding:8px 12px;border-left:5px solid var(--ws);background:var(--soft);border-radius:8px}
+/* ---------- Search ---------- */
+.srch{max-width:1040px;margin:0 auto 12px;display:flex;gap:10px;align-items:center}
+.srch-box{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px}
+.srch-box:focus-within{border-color:#3688ed;box-shadow:0 0 0 3px #3688ed33}
+.srch-ico{font-size:16px;flex:none}
+.srch-field{position:relative;flex:1;min-width:0}
+.srch-field input,.srch-ghost{font:600 16px/1.2 var(--sans);padding:8px 2px;margin:0;letter-spacing:normal}
+.srch-field input{position:relative;width:100%;border:0;outline:0;background:transparent;color:var(--text)}
+.srch-field input::placeholder{color:var(--text-muted);font-weight:500}
+.srch-field input::-webkit-search-cancel-button{cursor:pointer}
+.srch-ghost{position:absolute;left:0;top:0;white-space:pre;color:var(--faint);pointer-events:none;overflow:hidden;max-width:100%}
+.srch-ghost .typed{color:transparent}
+.srch-go{flex:none;border:0;border-radius:8px;background:#173957;color:#fff;font-weight:800;font-size:14px;padding:8px 14px;cursor:pointer}
+:root[data-theme="dark"] .srch-go{background:#3a6ea5}
+.srch-go:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.srch-toggle{flex:none}
+.srch-help{max-width:1040px;margin:-6px auto 10px;font-size:12px;color:var(--text-muted);min-height:0}
+.srch-help:empty{display:none}
+.srch-results{max-width:1040px;margin:0 auto}
+.srch-group{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 6px}
+.srch-group:first-child{margin-top:0}
+.srch-list{display:flex;flex-direction:column;gap:6px}
+.srch-item{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;font-family:var(--sans);color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.srch-item .gi{font-size:22px;flex:none;width:30px;text-align:center;line-height:1.2}
+.srch-item .tx{flex:1;min-width:0}
+.srch-item .t{font-size:15px;font-weight:800;color:var(--title)}
+.srch-item .s{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-top:1px}
+.srch-item .where{display:block;font-size:12px;color:var(--text-muted);margin-top:2px}
+.srch-item .snip{display:block;font-size:13px;color:var(--text2);margin-top:3px;line-height:1.45}
+.srch-item mark{background:var(--hl);color:var(--hl-fg);border-radius:3px;padding:0 1px}
+.srch-item:hover,.srch-item.on{border-color:#5b9bd4;background:var(--hover)}
+.srch-item:focus-visible{outline:3px solid #3688ed;outline-offset:2px}
+.srch-item:disabled{cursor:default;opacity:.65;border-style:dashed}
+.srch-item .tags{flex:none;display:flex;gap:4px;margin-top:2px}
+.srch-none{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;color:var(--text2)}
+.srch-fix{font-size:14px;color:var(--text2);margin:0 2px 10px}
+@media(max-width:700px){.srch{flex-wrap:wrap}.srch-box{flex-basis:100%}.srch-toggle{margin-left:auto}.srch-go{padding:8px 10px}}
+.al-path{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--text2);line-height:1.55}
+.al-path b{color:var(--title)}
+.muted{color:var(--text-muted)}.small{font-size:13px}
+.al-path.tiernote{border-left:6px solid var(--ht)}
+.lnk{border:0;background:none;color:var(--link,#24609c);font-weight:800;cursor:pointer;padding:0;font-size:inherit;text-decoration:underline;font-family:var(--sans)}
+
+/* Page top bar with breadcrumb */
+.lg-topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:.75rem}
+.lg-back-btn{font-size:14px;font-weight:800;padding:7px 12px;border-radius:8px;cursor:pointer;border:0;background:var(--soft2);color:var(--title)}
+.crumbs{font-size:13px;color:var(--text-muted);font-weight:600;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs .lnk{font-weight:700;text-decoration:none}
+.crumbs .lnk:hover{text-decoration:underline}
+.lg-title{font-size:21px;font-weight:800;color:var(--title);margin:0 0 4px}
+
+/* Sub-topic page */
+.st-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:820px){.st-grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:16px;color:var(--title);display:flex;align-items:center;gap:8px}
+.card ul{margin:0;padding-left:20px;line-height:1.55;font-size:15px;color:var(--text)}
+.card li{margin:3px 0}
+.card .note{font-size:13px;color:var(--text-muted);margin:10px 0 0}
+.quiz-slot{border:2px dashed var(--line);border-radius:12px;padding:22px 14px;text-align:center;background:var(--soft);color:var(--text2)}
+.quiz-slot .big{font-size:38px}
+.quiz-slot b{display:block;font-size:17px;color:var(--title);margin:6px 0 4px}
+.quiz-slot p{margin:0;font-size:14px;line-height:1.5}
+.quiz-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.quiz-tab{font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:8px;cursor:pointer;border:2px solid var(--line);background:var(--soft);color:var(--title)}
+.quiz-tab[aria-pressed="true"]{border-color:var(--bio);background:var(--soft2)}
+.quiz-frame{width:100%;border:0;min-height:420px;display:block;border-radius:10px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);align-items:center;justify-content:space-between}
+.jump .lg-back-btn{max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ================= Colour themes (same five as the Algorithms dashboard) ================= */
+:root{--page:#edf3fa;--app:#fbfdff;--app-border:#dce7f2;--card:linear-gradient(145deg,#f4f8fe,#eaf2fc);--line:#cbdff4;--panel:#fff;--text:#123252;--title:#183956;--text2:#345778;--text-muted:#5a7591;--faint:#9fb3c8;--soft:#f6faff;--soft2:#dce9f8;--hover:#eaf3fe;--hl:#fff1c2;--hl-fg:#6b4300}
+:root[data-theme="soft"]{--page:#e9e2d2;--app:#f3eddf;--app-border:#ddd2ba;--card:#ece4d2;--line:#d8cbaf;--panel:#f8f3e7;--text:#3b3225;--title:#3a2f1f;--text2:#55493a;--text-muted:#6f624e;--faint:#a3957c;--soft:#f1e9d8;--soft2:#e8dcc2;--hover:#efe4cf;--hl:#f2dfa8;--hl-fg:#5e4410}
+:root[data-theme="dark"]{--page:#0f151d;--app:#16202b;--app-border:#263445;--card:#131c26;--line:#33475f;--panel:#1b2735;--text:#e4ecf5;--title:#f1f5fa;--text2:#c3d2e2;--text-muted:#9fb3c8;--faint:#6f849c;--soft:#22324a;--soft2:#2b3e56;--hover:#2b3e56;--hl:#4a3a10;--hl-fg:#ffd866;--link:#8cc4ff}
+:root[data-theme="dark"] .app{box-shadow:none}
+:root[data-theme="contrast"]{--page:#fff;--app:#fff;--app-border:#000;--card:#fff;--line:#000;--panel:#fff;--text:#000;--title:#000;--text2:#000;--text-muted:#000;--faint:#333;--soft:#fff;--soft2:#fff;--hover:#ffff9c;--hl:#ffd400;--hl-fg:#000}
+:root[data-theme="contrast"] .lg-cat,:root[data-theme="contrast"] .card,:root[data-theme="contrast"] .al-path{border-width:2px}
+:root[data-theme="blue"]{--page:#c9dcef;--app:#d8e7f5;--app-border:#b5cde6;--card:#cfe0f1;--line:#a9c4e0;--panel:#e3eef9;--text:#14304d;--title:#112b46;--text2:#2c4c6c;--text-muted:#3f5f80;--faint:#7d9bba;--soft:#d6e6f6;--soft2:#c6dbf0;--hover:#cfe2f5;--hl:#f3e6b0;--hl-fg:#5e4410}
+</style>
+</head>
+<body>
+<div class="app">
+<header><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M15 4h10M17 4v11L7 32a3 3 0 0 0 2.6 4.5h20.8A3 3 0 0 0 33 32L23 15V4" fill="#fff" stroke="#111b25" stroke-width="2" stroke-linejoin="round"/><path d="M11.5 26h17l3.6 6.2a2 2 0 0 1-1.7 3H9.6a2 2 0 0 1-1.7-3z" fill="#6fd884" stroke="#111b25" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="30" r="1.8" fill="#ffc51c" stroke="#111b25"/><circle cx="23" cy="31.5" r="1.3" fill="#ffc51c" stroke="#111b25"/></svg><h1><span><span class="cw">Combined </span>Science</span> <a class="brand" href="https://www.gcsecs.com/" target="_blank" rel="noopener" title="Visit gcsecs.com (opens in a new tab)" aria-label="GCSE CS website (opens in a new tab)">GCSECS🤣</a></h1>
+<div class="hright">
+<div class="tier" id="tierPick" role="radiogroup" aria-label="Which tier are you taking?" title="Foundation hides Higher-tier-only content"><button type="button" role="radio" data-tier="foundation"><span class="long">Foundation</span><span class="short">F</span></button><button type="button" role="radio" class="h" data-tier="higher"><span class="long">Higher</span><span class="short">H</span></button></div>
+<div class="theme-pick" id="themePick" role="radiogroup" aria-label="Colours"><span class="lbl">Colours</span><button type="button" role="radio" data-t="light" title="Light (default)" aria-label="Light"></button><button type="button" role="radio" data-t="soft" title="Soft cream (less glare)" aria-label="Soft cream, less glare"></button><button type="button" role="radio" data-t="dark" title="Dark mode" aria-label="Dark mode"></button><button type="button" role="radio" data-t="contrast" title="High contrast" aria-label="High contrast"></button><button type="button" role="radio" data-t="blue" title="Blue tint (easier reading)" aria-label="Blue tint, easier reading"></button></div>
+<button class="motion-toggle" id="bigToggle" type="button" role="switch" aria-checked="false" title="Bigger text for the board"><span>Projector</span><span class="track" aria-hidden="true"><span class="knob"></span></span></button>
+<button class="motion-toggle" id="motionToggle" type="button" role="switch" aria-checked="true" title="Animations"><span>Animations</span><span class="track" aria-hidden="true"><span class="knob"></span></span></button>
+<button class="homebtn" id="homeBtn" type="button">☰ &nbsp;Menu</button></div>
+</header>
+<div class="tool-card" id="scroller">
+<div class="srch" role="search">
+  <div class="srch-box">
+    <span class="srch-ico" aria-hidden="true">🔍</span>
+    <div class="srch-field"><span class="srch-ghost" id="srchGhost" aria-hidden="true"></span><input id="srchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search the dashboard, e.g. osmosis, variables, magnification" aria-label="Search the dashboard" aria-controls="srchResults" aria-describedby="srchHelp"/></div>
+    <button class="srch-go" id="srchGo" type="button">Search</button>
+  </div>
+  <button class="motion-toggle srch-toggle" id="suggestToggle" type="button" role="switch" aria-checked="true" title="Show results and guess the word as you type"><span>Suggest as I type</span><span class="track" aria-hidden="true"><span class="knob"></span></span></button>
+</div>
+<p class="srch-help" id="srchHelp"></p>
+<div id="srchResults" class="srch-results" hidden></div>
+<main id="view"></main></div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   GCSE Combined Science: Trilogy (AQA 8464) dashboard
+   Screens: Science (3 subjects) > Biology (7 topics) > 4.1 Cell biology > sub-topic
+
+   EDITING GUIDE
+   - QUIZZES: put a quiz's web address against its spec number, e.g.
+       "4.1.1.1": "https://www.gcsecs.com/quizzes/eukaryotes-prokaryotes.html"
+     The sub-topic page then shows the quiz instead of the "coming soon" box.
+     For more than one quiz on a spec number, use a list of [name, address]:
+       "4.1.1.1": [["Eukaryotes and prokaryotes", "../quizzes/eukaryotes-prokaryotes.html"],
+                   ["Cell size and scale", "../quizzes/cell-size-and-scale.html"]]
+     The page then shows a button for each quiz above the quiz.
+   - TIERS: mark an item ht:true when the spec says (HT only) for the whole
+     item; it is hidden when a student picks Foundation. ht:"part" means the
+     item has some HT paragraphs, so it gets a small "Some HT" tag instead.
+     Set SHOW_TIER_SWITCH = false to remove the Foundation/Higher switch.
+   - OPEN TOPICS: give a topic `areas` (like 4.1 below) to make it clickable.
+   ===================================================================== */
+var SHOW_TIER_SWITCH = true;
+
+/* LEARN: interactive explainers shown above the quiz on a sub-topic page,
+   spec number -> [[name, url], ...]. */
+var LEARN = {
+  "4.1.1.1": [["Orders of magnitude explorer", "../explainers/orders-of-magnitude-explainer.html"]]
+};
+
+var QUIZZES = {
+  "4.1.1.1": [["Eukaryotes and prokaryotes", "../quizzes/eukaryotes-prokaryotes.html"],
+              ["Cell size and scale", "../quizzes/cell-size-and-scale.html"],
+              ["Bacterial cell", "../quizzes/bacterial-cell.html"],
+              ["Bacterial cell functions", "../quizzes/bacterial-cell-functions.html"],
+              ["Orders of magnitude", "../quizzes/orders-of-magnitude.html"],
+              ["Comparing orders of magnitude", "../quizzes/comparing-orders-of-magnitude.html"]],
+  "4.1.1.2": [["Animal cell", "../quizzes/animal-cell.html"]],
+  "4.1.1.3": "", "4.1.1.4": "", "4.1.1.5": "",
+  "4.1.2.1": "", "4.1.2.2": "", "4.1.2.3": "",
+  "4.1.3.1": "", "4.1.3.2": "", "4.1.3.3": "",
+  "4.1": "",  /* whole-topic quiz */
+  /* Working scientifically: key is "WS" + statement number, e.g. "WS2.3" */
+  "WS2.2": "", "WS3.1": ""
+};
+
+var SUBJECTS = [
+  { id: "biology", name: "Biology", icon: "🧬", colour: "var(--bio)", papers: "Biology papers 1 and 2",
+    blurb: "Cells, organisation, infection, bioenergetics, homeostasis, inheritance and ecology.", count: "7 topics (4.1 to 4.7)" },
+  { id: "chemistry", name: "Chemistry", icon: "⚗️", colour: "var(--chem)", papers: "Chemistry papers 1 and 2", soon: true,
+    blurb: "Atoms, bonding, quantitative chemistry, reactions, rates and the Earth's resources.", count: "10 topics (5.1 to 5.10)" },
+  { id: "physics", name: "Physics", icon: "⚡", colour: "var(--phys)", papers: "Physics papers 1 and 2", soon: true,
+    blurb: "Energy, electricity, particles, atoms, forces, waves and magnetism.", count: "7 topics (6.1 to 6.7)" }
+];
+
+/* Biology topics. `subs` lists every spec sub-topic so counts and HT tags are right
+   even before a topic is built. Spec page numbers are from AQA 8464. */
+var BIOLOGY = [
+  { code: "4.1", name: "Cell biology", icon: "🔬", page: 20, paper: 1, rp: [1, 2],
+    areas: [
+      { code: "4.1.1", name: "Cell structure", pill: "p1", subs: [
+        { code: "4.1.1.1", name: "Eukaryotes and prokaryotes", icon: "🦠",
+          know: ["Plant and animal cells (eukaryotic cells) have a cell membrane, cytoplasm and genetic material enclosed in a nucleus.",
+                 "Bacterial cells (prokaryotic cells) are much smaller. They have cytoplasm and a cell membrane surrounded by a cell wall.",
+                 "In bacteria the genetic material is not in a nucleus. It is a single DNA loop, and there may be small rings of DNA called plasmids.",
+                 "Understand the scale and size of cells: order of magnitude calculations, standard form, and the prefixes centi, milli, micro and nano."] },
+        { code: "4.1.1.2", name: "Animal and plant cells", icon: "🌿", rp: 1,
+          know: ["Most animal cells have a nucleus, cytoplasm, a cell membrane, mitochondria and ribosomes.",
+                 "Plant cells often also have chloroplasts and a permanent vacuole filled with cell sap.",
+                 "Plant and algal cells also have a cell wall made of cellulose, which strengthens the cell.",
+                 "Explain how sub-cellular structures (nucleus, membrane, mitochondria, chloroplasts, plasmids) relate to their functions.",
+                 "Use estimations to judge the relative size or area of sub-cellular structures."] },
+        { code: "4.1.1.3", name: "Cell specialisation", icon: "🎯",
+          know: ["Cells may be specialised to carry out a particular function.",
+                 "Animals: sperm cells, nerve cells and muscle cells.",
+                 "Plants: root hair cells, xylem and phloem cells.",
+                 "Explain how the structure of a cell relates to its function in a tissue, organ, organ system or whole organism."] },
+        { code: "4.1.1.4", name: "Cell differentiation", icon: "🌱",
+          know: ["As an organism develops, cells differentiate to form different types of cells.",
+                 "Most animal cells differentiate at an early stage. Many plant cells can differentiate throughout life.",
+                 "In mature animals, cell division is mainly for repair and replacement.",
+                 "As a cell differentiates it gains the sub-cellular structures it needs for its job. It has become a specialised cell."] },
+        { code: "4.1.1.5", name: "Microscopy", icon: "🔍",
+          know: ["How microscopy techniques have developed over time.",
+                 "An electron microscope has much higher magnification and resolving power than a light microscope, so we can see more sub-cellular structures.",
+                 "Calculate with magnification = size of image ÷ size of real object.",
+                 "Give answers in standard form where appropriate."] }
+      ]},
+      { code: "4.1.2", name: "Cell division", pill: "p2", subs: [
+        { code: "4.1.2.1", name: "Chromosomes", icon: "🧬",
+          know: ["The nucleus contains chromosomes made of DNA molecules.",
+                 "Each chromosome carries a large number of genes.",
+                 "In body cells the chromosomes are normally found in pairs."] },
+        { code: "4.1.2.2", name: "Mitosis and the cell cycle", icon: "➗",
+          know: ["Cells divide in a series of stages called the cell cycle. Know the three overall stages (not the phases of mitosis).",
+                 "1. The cell grows, makes more ribosomes and mitochondria, and its DNA replicates.",
+                 "2. Mitosis: one set of chromosomes is pulled to each end of the cell and the nucleus divides.",
+                 "3. The cytoplasm and cell membranes divide to form two identical cells.",
+                 "Mitosis is important for growth and development. Recognise where it is happening in a given context."] },
+        { code: "4.1.2.3", name: "Stem cells", icon: "🌳",
+          know: ["A stem cell is an undifferentiated cell that can make more cells of the same type and can differentiate into other cells.",
+                 "Know where stem cells are found: embryos, adult bone marrow and plant meristems.",
+                 "Stem cells may help treat conditions such as diabetes and paralysis. Therapeutic cloning makes an embryo with the patient's genes, so the cells are not rejected.",
+                 "Risks and issues: transfer of viral infection, and ethical or religious objections.",
+                 "Meristem stem cells clone plants quickly and cheaply, for rare species and for crops with useful features."] }
+      ]},
+      { code: "4.1.3", name: "Transport in cells", pill: "p3", subs: [
+        { code: "4.1.3.1", name: "Diffusion", icon: "💨",
+          know: ["Diffusion is the spreading out of particles, giving a net movement from higher to lower concentration.",
+                 "Examples: oxygen and carbon dioxide in gas exchange, and urea from cells into blood plasma.",
+                 "Rate depends on the concentration gradient, the temperature and the surface area of the membrane.",
+                 "Calculate and compare surface area to volume ratios, and explain why multicellular organisms need exchange surfaces.",
+                 "Exchange surfaces work better with a large surface area, a thin membrane, a good blood supply and ventilation (for gas exchange)."] },
+        { code: "4.1.3.2", name: "Osmosis", icon: "💧", rp: 2,
+          know: ["Osmosis is the diffusion of water from a dilute solution to a concentrated solution through a partially permeable membrane.",
+                 "Use simple rates of water uptake and percentages.",
+                 "Calculate percentage gain and loss of mass of plant tissue.",
+                 "Plot, draw and interpret appropriate graphs."] },
+        { code: "4.1.3.3", name: "Active transport", icon: "🔋",
+          know: ["Active transport moves substances from a more dilute solution to a more concentrated one (against the concentration gradient). It needs energy from respiration.",
+                 "Plants: root hairs absorb mineral ions from very dilute soil water.",
+                 "Animals: sugar is absorbed from the gut into the blood, where its concentration is higher.",
+                 "Explain the differences between diffusion, osmosis and active transport."] }
+      ]}
+    ]},
+  { code: "4.2", name: "Organisation", icon: "🫀", page: 26, paper: 1, rp: [3, 4], subs: 10 },
+  { code: "4.3", name: "Infection and response", icon: "🦠", page: 34, paper: 1, subs: 9 },
+  { code: "4.4", name: "Bioenergetics", icon: "🌞", page: 39, paper: 1, rp: [5], subs: 6, htPart: 2 },
+  { code: "4.5", name: "Homeostasis and response", icon: "🧠", page: 42, paper: 2, rp: [6], subs: 8, htPart: 2,
+    htOnly: ["4.5.3.5 The use of hormones to treat infertility", "4.5.3.6 Feedback systems"] },
+  { code: "4.6", name: "Inheritance, variation and evolution", icon: "🧬", page: 49, paper: 2, subs: 14, htPart: 2 },
+  { code: "4.7", name: "Ecology", icon: "🌍", page: 59, paper: 2, rp: [7], subs: 12 }
+];
+/* Sub-topic counts for 4.2 to 4.7 come from the spec. htPart = sub-topics with some
+   (HT only) paragraphs: 4.4.1.2, 4.4.2.2, 4.5.3.2, 4.5.3.3, 4.6.1.4, 4.6.2.4. */
+
+/* Working scientifically (spec pages 13 to 18). `name` is a student-friendly label,
+   `ask` is a short "you might be asked to..." hint shown on the button, `spec` is the
+   statement and `exam` the spec's "examples of what students could be asked to do". */
+var WS = [
+  { code: "WS1", name: "Development of scientific thinking", pill: "p1", items: [
+    { n: "1.1", name: "How science ideas change", icon: "🕰️", ask: "Why theories change with new evidence",
+      spec: "Understand how scientific methods and theories develop over time.",
+      exam: ["Give examples to show how scientific methods and theories have changed over time.", "Explain, with an example, why new data from experiments or observations led to changes in models or theories.", "Decide whether or not given data supports a particular theory."] },
+    { n: "1.2", name: "Using models", icon: "🧩", ask: "Use, draw and test models",
+      spec: "Use a variety of models such as representational, spatial, descriptive, computational and mathematical to solve problems, make predictions and to develop scientific explanations and understanding of familiar and unfamiliar facts.",
+      exam: ["Recognise, draw and interpret diagrams.", "Translate from data to a representation with a model.", "Use models in explanations, or match features of a model to the data it describes or explains.", "Make predictions or calculate quantities based on the model, or show its limitations.", "Give examples of ways in which a model can be tested by observation or experiment."] },
+    { n: "1.3", name: "Limits of science and ethics", icon: "⚖️", ask: "What science can't answer, right and wrong",
+      spec: "Appreciate the power and limitations of science and consider any ethical issues which may arise.",
+      exam: ["Explain why data is needed to answer scientific questions, and why it may be uncertain, incomplete or not available.", "Outline a simple ethical argument about the rights and wrongs of a new technology."] },
+    { n: "1.4", name: "Science in everyday life", icon: "🏭", ask: "Uses of science and their impact",
+      spec: "Explain everyday and technological applications of science; evaluate associated personal, social, economic and environmental implications; and make decisions based on the evaluation of evidence and arguments.",
+      exam: ["Describe and explain specified examples of the technological applications of science.", "Describe and evaluate, with the help of data, methods that can be used to tackle problems caused by human impacts on the environment."] },
+    { n: "1.5", name: "Risk", icon: "⚠️", ask: "Hazards, benefits and how people see risk",
+      spec: "Evaluate risks both in practical science and the wider societal context, including perception of risk in relation to data and consequences.",
+      exam: ["Give examples to show that there are hazards associated with science-based technologies which have to be considered alongside the benefits.", "Suggest reasons why the perception of risk is often very different from the measured risk (eg voluntary vs imposed, familiar vs unfamiliar, visible vs invisible hazards)."] },
+    { n: "1.6", name: "Peer review", icon: "👥", ask: "Why scientists check each other's work",
+      spec: "Recognise the importance of peer review of results and of communicating results to a range of audiences.",
+      exam: ["Explain that peer review helps to detect false claims and to establish a consensus about which claims should be regarded as valid.", "Explain that reports in the popular media are not peer reviewed and may be oversimplified, inaccurate or biased."] }
+  ]},
+  { code: "WS2", name: "Experimental skills and strategies", pill: "p2", items: [
+    { n: "2.1", name: "Writing a hypothesis", icon: "💡", ask: "Suggest a hypothesis from data",
+      spec: "Use scientific theories and explanations to develop hypotheses.",
+      exam: ["Suggest a hypothesis to explain given observations or data."] },
+    { n: "2.2", name: "Planning experiments and variables", icon: "📋", ask: "Method, independent, dependent and control variables",
+      spec: "Plan experiments or devise procedures to make observations, produce or characterise a substance, test hypotheses, check data or explore phenomena.",
+      exam: ["Describe a practical procedure for a specified purpose.", "Explain why a given practical procedure is well designed for its specified purpose.", "Explain the need to manipulate and control variables.", "Identify the independent variable (changed or selected by the investigator), the dependent variable (measured) and control variables, and explain why they are kept the same.", "Apply understanding of apparatus and techniques to suggest a procedure for a specified purpose."] },
+    { n: "2.3", name: "Choosing the right apparatus", icon: "🧰", ask: "Pick the equipment and say why",
+      spec: "Apply a knowledge of a range of techniques, instruments, apparatus, and materials to select those appropriate to the experiment.",
+      exam: ["Describe, suggest or select the technique, instrument, apparatus or material that should be used for a particular purpose, and explain why."] },
+    { n: "2.4", name: "Hazards and safety", icon: "🥽", ask: "Spot hazards and reduce the risk",
+      spec: "Carry out experiments appropriately having due regard for the correct manipulation of apparatus, the accuracy of measurements and health and safety considerations.",
+      exam: ["Identify the main hazards in specified practical contexts.", "Suggest methods of reducing the risk of harm in practical contexts."] },
+    { n: "2.5", name: "Sampling", icon: "🌾", ask: "Make sure samples are representative",
+      spec: "Recognise when to apply a knowledge of sampling techniques to ensure any samples collected are representative.",
+      exam: ["Suggest and describe an appropriate sampling technique in a given context."] },
+    { n: "2.6", name: "Reading scales and recording", icon: "📏", ask: "Read a scale and record the result",
+      spec: "Make and record observations and measurements using a range of apparatus and methods.",
+      exam: ["Read measurements off a scale in a practical context and record appropriately."] },
+    { n: "2.7", name: "Evaluating and improving methods", icon: "🔧", ask: "Is the method valid? How to improve it",
+      spec: "Evaluate methods and suggest possible improvements and further investigations.",
+      exam: ["Assess whether sufficient, precise measurements have been taken in an experiment.", "Evaluate methods with a view to determining whether or not they are valid."] }
+  ]},
+  { code: "WS3", name: "Analysis and evaluation", pill: "p3", items: [
+    { n: "3.1", name: "Tables, charts and graphs", icon: "📊", ask: "Draw bar charts, histograms and plot graphs",
+      spec: "Presenting observations and other data using appropriate methods.",
+      exam: ["Construct and interpret frequency tables and diagrams, bar charts and histograms.", "Plot two variables from experimental or other data."] },
+    { n: "3.2", name: "Graphs to numbers and back", icon: "🔄", ask: "Translate between graphs and numbers",
+      spec: "Translating data from one form to another.",
+      exam: ["Translate data between graphical and numeric form."] },
+    { n: "3.3", name: "Maths in science", icon: "🧮", ask: "Means, equations, gradients and more",
+      spec: "Carrying out and representing mathematical and statistical analysis.",
+      exam: ["Use an appropriate number of significant figures.", "Find the arithmetic mean and range of a set of data.", "Make order of magnitude calculations.", "Change the subject of an equation, and substitute values into equations using the right units.", "Determine the slope and intercept of a linear graph.", "Draw and use the slope of a tangent to a curve as a measure of rate of change.", "Understand the meaning of the area under a curve and measure it by counting squares."] },
+    { n: "3.4", name: "Uncertainty", icon: "↔️", ask: "Use the range to show uncertainty",
+      spec: "Representing distributions of results and making estimations of uncertainty.",
+      exam: ["Apply the idea that whenever a measurement is made, there is always some uncertainty about the result obtained.", "Use the range of a set of measurements about the mean as a measure of uncertainty."] },
+    { n: "3.5", name: "Patterns, trends and conclusions", icon: "📈", ask: "Describe trends and draw conclusions",
+      spec: "Interpreting observations and other data (verbal, diagrammatic, graphical, symbolic or numerical), including identifying patterns and trends, making inferences and drawing conclusions.",
+      exam: ["Use data to make predictions.", "Recognise or describe patterns and trends in data presented in tables, graphs and other forms.", "Draw conclusions from given observations."] },
+    { n: "3.6", name: "Data and hypotheses", icon: "🤔", ask: "Does the data support the hypothesis?",
+      spec: "Presenting reasoned explanations including relating data to hypotheses.",
+      exam: ["Comment on the extent to which data is consistent with a given hypothesis.", "Identify which of two or more hypotheses provides a better explanation of data in a given context."] },
+    { n: "3.7", name: "Accuracy, precision and errors", icon: "🎯", ask: "Accurate, precise, repeatable, reproducible",
+      spec: "Being objective, evaluating data in terms of accuracy, precision, repeatability and reproducibility and identifying potential sources of random and systematic error.",
+      exam: ["Use these ideas to evaluate data and suggest improvements to methods:", "Accurate: close to the true value. Precise: measurements cluster closely.", "Repeatable: similar results when the same person repeats it the same way. Reproducible: similar results from different people with different equipment.", "Random error: results vary unpredictably; reduce it by taking more measurements and finding a mean.", "Systematic error: results differ from the true value by the same amount each time.", "Anomalous values should be examined for a cause and, if from a poor measurement, ignored."] },
+    { n: "3.8", name: "Writing up investigations", icon: "📝", ask: "Long answers about the required practicals",
+      spec: "Communicating the scientific rationale for investigations, methods used, findings and reasoned conclusions through paper-based and electronic reports and presentations using verbal, diagrammatic, graphical, numerical and symbolic forms.",
+      exam: ["Present coherent and logically structured responses, using the ideas in WS2 and WS3, applied to the required practicals and other practical investigations."] }
+  ]},
+  { code: "WS4", name: "Vocabulary, units and symbols", pill: "p4", items: [
+    { n: "4.1", name: "Scientific vocabulary", icon: "📖", ask: "Key words and definitions",
+      spec: "Use scientific vocabulary, terminology and definitions.", exam: [] },
+    { n: "4.2", name: "Scientific quantities", icon: "🧪", ask: "What quantities are and how they're measured",
+      spec: "Recognise the importance of scientific quantities and understand how they are determined.", exam: [] },
+    { n: "4.3", name: "SI units and naming", icon: "📐", ask: "kg, g, mg; km, m, mm; kJ, J",
+      spec: "Use SI units (eg kg, g, mg; km, m, mm; kJ, J) and IUPAC chemical nomenclature unless inappropriate.", exam: [] },
+    { n: "4.4", name: "Prefixes and powers of ten", icon: "🔟", ask: "Tera, giga, mega, kilo, milli, micro, nano",
+      spec: "Use prefixes and powers of ten for orders of magnitude (eg tera, giga, mega, kilo, centi, milli, micro and nano).", exam: [] },
+    { n: "4.5", name: "Converting units", icon: "🔁", ask: "Change from one unit to another",
+      spec: "Interconvert units.", exam: [] },
+    { n: "4.6", name: "Significant figures", icon: "🔢", ask: "Round answers sensibly",
+      spec: "Use an appropriate number of significant figures in calculation.", exam: [] }
+  ]}
+];
+function wsAll() { var out = []; WS.forEach(function (a) { a.items.forEach(function (i) { out.push(i); }); }); return out; }
+
+var RP_NAMES = { 1: "Microscopy", 2: "Osmosis", 3: "Food tests", 4: "Enzymes", 5: "Photosynthesis", 6: "Reaction time", 7: "Field investigations" };
+
+// ---------- Helpers ----------
+var root = document.documentElement;
+var view = document.getElementById("view");
+function el(tag, props, kids) {
+  var n = document.createElement(tag);
+  if (props) for (var k in props) {
+    if (k === "class") n.className = props[k];
+    else if (k === "html") n.innerHTML = props[k];
+    else if (k === "text") n.textContent = props[k];
+    else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), props[k]);
+    else n.setAttribute(k, props[k]);
+  }
+  (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return n;
+}
+function put() { for (var i = 0; i < arguments.length; i++) if (arguments[i]) view.appendChild(arguments[i]); }
+function go(hash) { location.hash = hash; }
+function isFoundation() { return root.classList.contains("tier-f"); }
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function findTopic(code) { return BIOLOGY.filter(function (t) { return t.code === code; })[0]; }
+function allSubs(topic) { var out = []; topic.areas.forEach(function (a) { a.subs.forEach(function (s) { out.push(s); }); }); return out; }
+function quizList(code) {   // [[name, url], ...] with empty addresses left out
+  var v = QUIZZES[code];
+  if (!v) return [];
+  if (typeof v === "string") return [["", v]];
+  return v.filter(function (q) { return q && q[1]; });
+}
+function quizUrl(code) { var l = quizList(code); return l.length ? l[0][1] : ""; }
+function quizReadyText(code) { var n = quizList(code).length; return n > 1 ? n + " quizzes ready" : "Quiz ready"; }
+function tag(cls, text, title) { return el("span", { class: "tag " + cls, text: text, title: title || "" }); }
+function htTags(item) {
+  if (item.ht === true) return tag("ht", "HT", "Higher tier only");
+  if (item.ht === "part") return tag("htp", "Some HT", "Some of this is Higher tier only");
+  return null;
+}
+function topbar(crumbs, backHash) {
+  var c = el("nav", { class: "crumbs", "aria-label": "Breadcrumb" });
+  crumbs.forEach(function (cr, i) {
+    if (i) c.appendChild(el("span", { "aria-hidden": "true", text: "›" }));
+    c.appendChild(cr[1] ? el("button", { class: "lnk", type: "button", text: cr[0], onclick: function () { go(cr[1]); } }) : el("span", { text: cr[0] }));
+  });
+  return el("div", { class: "lg-topbar" }, [el("button", { class: "lg-back-btn", type: "button", text: "← Back", onclick: function () { go(backHash); } }), c]);
+}
+function intro(icon, title, html) {
+  return el("div", { class: "lg-intro" }, [el("div", { class: "ico", text: icon, "aria-hidden": "true" }), el("div", {}, [el("h2", { text: title }), el("p", { html: html })])]);
+}
+
+// ---------- Screen 1: the three sciences ----------
+function renderHome() {
+  var cards = el("div", { class: "lg-cats three" });
+  SUBJECTS.forEach(function (s) {
+    var b = el("button", { class: "subj", type: "button", style: "--c:" + s.colour, onclick: function () { go(s.id); } }, [
+      el("div", { class: "big", text: s.icon, "aria-hidden": "true" }),
+      el("h3", { text: s.name }),
+      el("p", { html: "<b>" + s.count + "</b><br>" + s.blurb }),
+      el("span", { class: "go", text: s.soon ? "Coming soon" : "Open " + s.name + " →" })
+    ]);
+    if (s.soon) b.disabled = true;
+    cards.appendChild(b);
+  });
+  put(
+    intro("🧪", "GCSE Combined Science: Trilogy",
+      "Everything you need for <b>AQA 8464</b>, set out in the same order as the specification. Pick a science, then a topic, then test yourself on each part."),
+    el("button", { class: "wsbar", type: "button", onclick: function () { go("ws"); } }, [
+      el("span", { class: "ico", text: "🔭", "aria-hidden": "true" }), el("b", { text: "Working scientifically" }),
+      el("span", { class: "txt", text: "Planning, variables, graphs, maths skills and practical work, used across all three sciences." }),
+      el("span", { class: "go", text: "Open →" })]),
+    cards,
+    tierNote()
+  );
+}
+function tierNote() {
+  if (!SHOW_TIER_SWITCH) return null;
+  return el("div", { class: "al-path tiernote", html:
+    "<b>Foundation or Higher?</b> Use the switch at the top. <b>Higher</b> shows everything, with Higher-only parts marked " +
+    "<span class='tag ht'>HT</span>. <b>Foundation</b> hides the Higher-only parts so you only see what's on your paper. " +
+    "Not sure which tier you're taking? Ask your teacher. Your choice is remembered on this device." });
+}
+
+// ---------- Screen 2: Biology topics ----------
+function topicButton(t) {
+  var built = !!t.areas;
+  var subCount = built ? allSubs(t).filter(function (s) { return !(s.ht === true && isFoundation()); }).length
+                       : t.subs - (isFoundation() && t.htOnly ? t.htOnly.length : 0);
+  var bits = [subCount + " sub-topics", "spec p." + t.page];
+  if (t.rp) bits.push("RP " + t.rp.join(" & "));
+  var tags = el("span", { class: "tags" });
+  if (!built) tags.appendChild(tag("soon", "Soon"));
+  if (t.htPart || t.htOnly) tags.appendChild(el("span", { class: "tag htp", text: "Some HT", title: "This topic has some Higher tier only content" }));
+  var b = el("button", { class: "lg-btn has-tags", type: "button", onclick: function () { go("biology/" + t.code); } }, [
+    el("span", { class: "gi", text: t.icon, "aria-hidden": "true" }),
+    el("span", { class: "tx" }, [el("span", { class: "code", text: t.code }), t.name, el("span", { class: "sub", text: bits.join(" · ") })]),
+    tags
+  ]);
+  if (!built) { b.disabled = true; b.title = "Coming soon"; }
+  return b;
+}
+function renderBiology() {
+  var p1 = el("div", { class: "lg-btn-grid one" }), p2 = el("div", { class: "lg-btn-grid one" });
+  BIOLOGY.forEach(function (t) { (t.paper === 1 ? p1 : p2).appendChild(topicButton(t)); });
+  var hidden = isFoundation() ? BIOLOGY.reduce(function (n, t) { return n + (t.htOnly ? t.htOnly.length : 0); }, 0) : 0;
+  put(
+    topbar([["Science", "home"], ["Biology"]], "home"),
+    intro("🧬", "Biology", "Seven topics, split across two exams. Start with <b>4.1 Cell biology</b>. More topics will open as quizzes are added." +
+      (hidden ? " <b>Foundation view:</b> " + hidden + " Higher-only sub-topics are hidden." : "")),
+    el("div", { class: "lg-cats" }, [
+      el("div", { class: "lg-cat" }, [el("div", { class: "lg-category-heading" }, ["Biology paper 1", el("span", { class: "pill p2", text: "Topics 4.1 to 4.4" })]), p1]),
+      el("div", { class: "lg-cat" }, [el("div", { class: "lg-category-heading" }, ["Biology paper 2", el("span", { class: "pill p4", text: "Topics 4.5 to 4.7" })]), p2])
+    ]),
+    el("div", { class: "al-path", html: "<b>RP</b> means a required practical. There are 7 in Biology and you can be asked about any of them in the exam. " +
+      "<span class='tag htp'>Some HT</span> means part of the topic is for Higher tier only." })
+  );
+}
+
+// ---------- Screen 3: a topic (4.1 Cell biology) ----------
+function subButton(s, topic) {
+  var tags = el("span", { class: "tags" });
+  if (s.rp) tags.appendChild(tag("rp", "RP" + s.rp, "Required practical " + s.rp + ": " + RP_NAMES[s.rp]));
+  var ht = htTags(s); if (ht) tags.appendChild(ht);
+  var ready = !!quizUrl(s.code);
+  var b = el("button", { class: "lg-btn" + (tags.childNodes.length ? " has-tags" : "") + (s.ht === true ? " ht-only" : ""), type: "button",
+    onclick: function () { go("biology/" + topic.code + "/" + s.code); } }, [
+    el("span", { class: "gi", text: s.icon, "aria-hidden": "true" }),
+    el("span", { class: "tx" }, [el("span", { class: "code", text: s.code.split(".").pop() + "." }), s.name,
+      el("span", { class: "sub" }, [s.code + " · ", ready ? el("b", { text: quizReadyText(s.code), style: "color:var(--bio)" }) : "Quiz coming soon"])]),
+    tags.childNodes.length ? tags : null
+  ]);
+  return b;
+}
+function renderTopic(topic) {
+  var cats = el("div", { class: "lg-cats" });
+  topic.areas.forEach(function (a) {
+    var grid = el("div", { class: "lg-btn-grid" });
+    a.subs.forEach(function (s) { grid.appendChild(subButton(s, topic)); });
+    cats.appendChild(el("div", { class: "lg-cat" }, [el("div", { class: "lg-category-heading" }, [a.code + " " + a.name, el("span", { class: "pill " + a.pill, text: a.subs.length + " parts" })]), grid]));
+  });
+  // Test yourself card: whole-topic quiz and required practicals
+  var test = el("div", { class: "lg-btn-grid" }, [
+    el("button", { class: "lg-btn", type: "button", onclick: function () { go("biology/" + topic.code + "/" + topic.code); } }, [
+      el("span", { class: "gi", text: "📝", "aria-hidden": "true" }),
+      el("span", { class: "tx" }, ["Whole topic quiz", el("span", { class: "sub", text: quizUrl(topic.code) ? "Mixed questions from all of " + topic.code : "Coming soon" })])]),
+    el("button", { class: "lg-btn", type: "button", disabled: "", title: "Coming soon" }, [
+      el("span", { class: "gi", text: "🧫", "aria-hidden": "true" }),
+      el("span", { class: "tx" }, ["Required practicals", el("span", { class: "sub", text: topic.rp.map(function (n) { return "RP" + n + " " + RP_NAMES[n]; }).join(" · ") })])])
+  ]);
+  cats.appendChild(el("div", { class: "lg-cat" }, [el("div", { class: "lg-category-heading" }, ["Test yourself", el("span", { class: "pill p4", text: "Test" })]), test]));
+
+  var anyHT = allSubs(topic).some(function (s) { return s.ht; });
+  put(
+    topbar([["Science", "home"], ["Biology", "biology"], [topic.code + " " + topic.name]], "biology"),
+    intro(topic.icon, topic.code + " " + topic.name,
+      "Three areas and " + allSubs(topic).length + " sub-topics (spec page " + topic.page + "). Work through each one, then try the whole topic quiz." +
+      (anyHT ? "" : " <b>Everything here is for both Foundation and Higher.</b>")),
+    cats,
+    el("div", { class: "al-path", html: "<b>New to this topic?</b> Work through the sub-topics in order, starting with 4.1.1.1. " +
+      "<b>Revising?</b> Go straight to the whole topic quiz and come back to anything you got wrong. " +
+      "<span class='tag rp'>RP</span> marks a required practical." })
+  );
+}
+
+// ---------- Screen 4: one sub-topic (or the whole-topic quiz) ----------
+function quizCard(code, label) {
+  var list = quizList(code);
+  var body;
+  if (list.length) {
+    var frame = el("iframe", { class: "quiz-frame", src: list[0][1], title: (list[0][0] || label) + " quiz", allow: "clipboard-write", loading: "lazy" });
+    if (list.length > 1) {
+      var tabs = el("div", { class: "quiz-tabs", role: "group", "aria-label": "Choose a quiz" });
+      list.forEach(function (q, i) {
+        tabs.appendChild(el("button", { class: "quiz-tab", type: "button", "aria-pressed": i === 0 ? "true" : "false",
+          text: (i + 1) + ". " + q[0],
+          onclick: function () {
+            tabs.querySelectorAll(".quiz-tab").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+            this.setAttribute("aria-pressed", "true");
+            frame.src = q[1]; frame.title = q[0] + " quiz";
+          } }));
+      });
+      body = el("div", {}, [tabs, frame]);
+    } else body = frame;
+  } else {
+    body = el("div", { class: "quiz-slot" }, [el("div", { class: "big", text: "🚧", "aria-hidden": "true" }),
+      el("b", { text: "Quiz coming soon" }),
+      el("p", { text: "A self-marking quiz on " + label + " will appear here." })]);
+  }
+  return el("div", { class: "card" }, [el("h3", {}, ["Test yourself", el("span", { class: "pill p4", text: "Quiz" })]), body]);
+}
+function learnCard(code) {
+  var list = (LEARN[code] || []).filter(function (l) { return l[1]; });
+  if (!list.length) return null;
+  return el("div", { class: "card", style: "margin-top:16px" }, [el("h3", {}, ["Explore", el("span", { class: "pill p3", text: "Interactive" })])].concat(
+    list.map(function (l) { return el("div", {}, [el("p", { class: "note", text: l[0] }),
+      el("iframe", { class: "quiz-frame", src: l[1], title: l[0], loading: "lazy" })]); })));
+}
+function renderSub(topic, code) {
+  var crumbsBase = [["Science", "home"], ["Biology", "biology"], [topic.code + " " + topic.name, "biology/" + topic.code]];
+  if (code === topic.code) {   // whole-topic quiz
+    put(topbar(crumbsBase.concat([["Whole topic quiz"]]), "biology/" + topic.code),
+      el("h2", { class: "lg-title", text: topic.code + " " + topic.name + ": whole topic quiz" }),
+      quizCard(code, "all of " + topic.name));
+    return;
+  }
+  var list = allSubs(topic).filter(function (s) { return !(s.ht === true && isFoundation()); });
+  var i = list.map(function (s) { return s.code; }).indexOf(code);
+  var s = list[i];
+  if (!s) { go("biology/" + topic.code); return; }
+  var tags = el("div", { class: "row", style: "display:flex;gap:6px;margin:0 0 12px" });
+  if (s.rp) tags.appendChild(tag("rp", "Required practical " + s.rp + ": " + RP_NAMES[s.rp]));
+  var ht = htTags(s); if (ht) tags.appendChild(ht);
+  var know = el("ul"); s.know.forEach(function (k) { know.appendChild(el("li", { text: k })); });
+  var prev = list[i - 1], next = list[i + 1];
+  var jump = el("div", { class: "jump" }, [
+    prev ? el("button", { class: "lg-back-btn", type: "button", text: "← " + prev.code + " " + prev.name, onclick: function () { go("biology/" + topic.code + "/" + prev.code); } }) : el("span"),
+    next ? el("button", { class: "lg-back-btn", type: "button", text: next.code + " " + next.name + " →", onclick: function () { go("biology/" + topic.code + "/" + next.code); } })
+         : el("button", { class: "lg-back-btn", type: "button", text: "Whole topic quiz →", onclick: function () { go("biology/" + topic.code + "/" + topic.code); } })
+  ]);
+  put(
+    topbar(crumbsBase.concat([[s.code + " " + s.name]]), "biology/" + topic.code),
+    el("h2", { class: "lg-title", text: s.icon + " " + s.code + " " + s.name }),
+    tags.childNodes.length ? tags : null,
+    el("div", { class: "st-grid" }, [
+      el("div", { class: "card" }, [el("h3", {}, ["What you need to know", el("span", { class: "pill p2", text: "Spec" })]), know,
+        el("p", { class: "note", text: "Summarised from the AQA 8464 specification." })]),
+      quizCard(s.code, s.name)
+    ]),
+    learnCard(s.code),
+    jump
+  );
+}
+
+// ---------- Working scientifically ----------
+function renderWs() {
+  var cats = el("div", { class: "lg-cats" });
+  WS.forEach(function (a) {
+    var grid = el("div", { class: "lg-btn-grid one" });
+    a.items.forEach(function (it) {
+      var ready = !!quizUrl("WS" + it.n);
+      grid.appendChild(el("button", { class: "lg-btn has-tags", type: "button", onclick: function () { go("ws/" + it.n); } }, [
+        el("span", { class: "gi", text: it.icon, "aria-hidden": "true" }),
+        el("span", { class: "tx" }, [el("span", { class: "code", text: it.n }), it.name, el("span", { class: "sub", text: it.ask })]),
+        el("span", { class: "tags" }, [ready ? tag("ready", "Quiz") : tag("soon", "Soon")])
+      ]));
+    });
+    cats.appendChild(el("div", { class: "lg-cat" }, [el("div", { class: "lg-category-heading" }, [a.code.replace("WS", "WS ") + " " + a.name, el("span", { class: "pill " + a.pill, text: a.items.length + " skills" })]), grid]));
+  });
+  put(
+    topbar([["Science", "home"], ["Working scientifically"]], "home"),
+    intro("🔭", "Working scientifically",
+      "The skills you use in all three sciences, in the four areas of the spec (pages 13 to 18). Questions on the required practicals alone are at least 15% of your marks, and many more questions test these skills."),
+    cats,
+    el("div", { class: "al-path", html: "<b>Not sure where to look?</b> The grey line on each button says what an exam question on that skill might ask you to do. " +
+      "For example, a question asking you to <b>choose equipment and explain why</b> is <button class='lnk' type='button' onclick=\"location.hash='ws/2.3'\">2.3 Choosing the right apparatus</button>." })
+  );
+}
+function renderWsItem(n) {
+  var list = wsAll(), i = list.map(function (x) { return x.n; }).indexOf(n), it = list[i];
+  if (!it) { go("ws"); return; }
+  var area = WS.filter(function (a) { return a.items.indexOf(it) >= 0; })[0];
+  var info = el("div", { class: "card" }, [el("h3", {}, ["What the spec says", el("span", { class: "pill " + area.pill, text: "WS " + it.n })]),
+    el("p", { class: "ws-statement", text: it.spec })]);
+  if (it.exam.length) {
+    var ul = el("ul"); it.exam.forEach(function (e) { ul.appendChild(el("li", { text: e })); });
+    info.append(el("h4", { text: "In the exam you could be asked to:" }), ul);
+  } else info.append(el("p", { class: "note", text: "These skills are tested across the whole specification, including the required practicals." }));
+  var prev = list[i - 1], next = list[i + 1];
+  put(
+    topbar([["Science", "home"], ["Working scientifically", "ws"], ["WS " + it.n + " " + it.name]], "ws"),
+    el("h2", { class: "lg-title", text: it.icon + " WS " + it.n + " " + it.name }),
+    el("p", { class: "muted small", style: "margin:0 0 12px", text: area.code.replace("WS", "WS ") + " " + area.name }),
+    el("div", { class: "st-grid" }, [info, quizCard("WS" + it.n, it.name)]),
+    el("div", { class: "jump" }, [
+      prev ? el("button", { class: "lg-back-btn", type: "button", text: "← " + prev.n + " " + prev.name, onclick: function () { go("ws/" + prev.n); } }) : el("span"),
+      next ? el("button", { class: "lg-back-btn", type: "button", text: next.n + " " + next.name + " →", onclick: function () { go("ws/" + next.n); } }) : el("span")
+    ])
+  );
+}
+
+// ---------- Search ----------
+/* Every screen and every piece of text on the dashboard goes into one list.
+   Each entry: title, sub (subtitle), where (breadcrumb), body (other text), hash, icon.
+   Ranking: words found in the title come first, then the subtitle, then the body. */
+var SEARCH_STOP = { the: 1, and: 1, of: 1, a: 1, an: 1, to: 1, in: 1, is: 1, for: 1, on: 1, with: 1, what: 1, how: 1, are: 1, by: 1 };
+function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9.]+/g, " ").trim(); }
+function words(t) { return norm(t).split(" ").map(function (w) { return w.replace(/^\.+|\.+$/g, ""); }).filter(function (w) { return w; }); }
+function buildIndex() {
+  var out = [];
+  function add(e) { e.T = norm(e.title + " " + (e.code || "")); e.S = norm(e.sub); e.B = norm(e.body); e.W = words(e.title + " " + (e.code || "") + " " + (e.sub || "") + " " + (e.body || "")); out.push(e); }
+  SUBJECTS.forEach(function (s) { add({ title: s.name, sub: s.count, body: s.blurb + " " + s.papers, where: "Science", hash: s.id, icon: s.icon, soon: s.soon, kind: "Subject" }); });
+  add({ title: "Working scientifically", sub: "Skills used across all three sciences", body: WS.map(function (a) { return a.name; }).join(" ") + " required practicals", where: "Science", hash: "ws", icon: "🔭", kind: "Section" });
+  WS.forEach(function (a) {
+    add({ title: a.name, code: a.code.replace("WS", "WS "), sub: a.items.map(function (i) { return i.name; }).join(", "), body: "", where: "Working scientifically", hash: "ws", icon: "🔭", kind: "Area" });
+    a.items.forEach(function (i) {
+      add({ title: i.name, code: "WS " + i.n, sub: i.ask, body: i.spec + " " + i.exam.join(" ") + " " + quizList("WS" + i.n).map(function (q) { return q[0] + " quiz"; }).join(" "),
+            where: "Working scientifically › " + a.code.replace("WS", "WS ") + " " + a.name, hash: "ws/" + i.n, icon: i.icon, kind: "Skill", quiz: !!quizUrl("WS" + i.n) });
+    });
+  });
+  BIOLOGY.forEach(function (t) {
+    var built = !!t.areas;
+    add({ title: t.name, code: t.code, sub: built ? "Biology topic · " + allSubs(t).length + " sub-topics" : "Biology topic · coming soon",
+          body: (t.rp || []).map(function (n) { return "required practical RP" + n + " " + RP_NAMES[n]; }).join(" ") + (t.htOnly && !isFoundation() ? " " + t.htOnly.join(" ") : ""),
+          where: "Biology", hash: "biology/" + t.code, icon: t.icon, soon: !built, kind: "Topic" });
+    if (!built) return;
+    (t.rp || []).forEach(function (n) {
+      var sub = allSubs(t).filter(function (s) { return s.rp === n; })[0];
+      add({ title: "Required practical " + n + ": " + RP_NAMES[n], code: "RP" + n, sub: sub ? sub.code + " " + sub.name : t.name, body: "practical",
+            where: "Biology › " + t.code + " " + t.name, hash: "biology/" + t.code + (sub ? "/" + sub.code : ""), icon: "🧫", kind: "Practical" });
+    });
+    t.areas.forEach(function (a) {
+      add({ title: a.name, code: a.code, sub: a.subs.map(function (s) { return s.name; }).join(", "), body: "", where: "Biology › " + t.code + " " + t.name, hash: "biology/" + t.code, icon: t.icon, kind: "Area" });
+      a.subs.forEach(function (s) {
+        var q = quizList(s.code), l = (LEARN[s.code] || []).filter(function (x) { return x[1]; });
+        add({ title: s.name, code: s.code, sub: q.length ? quizReadyText(s.code) + ": " + q.map(function (x) { return x[0]; }).filter(Boolean).join(", ") : "Quiz coming soon",
+              body: (s.know || []).join(" ") + " " + l.map(function (x) { return x[0]; }).join(" ") + (s.rp ? " required practical RP" + s.rp + " " + RP_NAMES[s.rp] : ""),
+              where: "Biology › " + t.code + " " + t.name + " › " + a.code + " " + a.name, hash: "biology/" + t.code + "/" + s.code, icon: s.icon, ht: s.ht, kind: "Sub-topic", quiz: q.length > 0 });
+      });
+    });
+    add({ title: t.name + " whole topic quiz", code: t.code, sub: quizUrl(t.code) ? "Mixed questions from all of " + t.code : "Coming soon", body: "test revise",
+          where: "Biology › " + t.code + " " + t.name, hash: "biology/" + t.code + "/" + t.code, icon: "📝", kind: "Quiz" });
+  });
+  return out;
+}
+var SEARCH_INDEX = null, VOCAB = null;
+function searchIndex() {
+  if (!SEARCH_INDEX) {
+    SEARCH_INDEX = buildIndex();
+    var seen = {}; SEARCH_INDEX.forEach(function (e) { e.W.forEach(function (w) { if (w.length > 2 && !/^[0-9.]+$/.test(w)) seen[w] = (seen[w] || 0) + 1; }); });
+    VOCAB = Object.keys(seen).sort(function (a, b) { return seen[b] - seen[a] || a.length - b.length; });
+  }
+  return SEARCH_INDEX;
+}
+function editDist(a, b) {   // Levenshtein, small words only
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) d[i] = [i];
+  for (j = 1; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function fixTypo(w) {   // closest known word, for "osmosys" -> "osmosis"
+  var best = null, bd = w.length > 6 ? 3 : 2;
+  VOCAB.forEach(function (v) { if (Math.abs(v.length - w.length) > 2) return; var dd = editDist(w, v); if (dd < bd) { bd = dd; best = v; } });
+  return best;
+}
+// How well one query word matches a piece of text: whole word 3, start of a word 2, inside a word 1.
+function wscore(text, w, prefixOK) {
+  if (!text) return 0;
+  var re = new RegExp("(^| )" + w.replace(/[.]/g, "\\.") + "( |$)");
+  if (re.test(text)) return 3;
+  if (prefixOK && (" " + text).indexOf(" " + w) >= 0) return 2;
+  if (prefixOK && w.length >= 4 && text.indexOf(w) >= 0) return 1;
+  return 0;
+}
+function runSearch(q, live, prefer) {
+  searchIndex();
+  var qw = words(q).filter(function (w) { return !SEARCH_STOP[w] || words(q).length === 1; });
+  if (!qw.length) return { results: [], fixed: null };
+  function score(list) {
+    var res = [];
+    searchIndex().forEach(function (e) {
+      if (e.ht === true && isFoundation()) return;
+      var total = 0, inHead = 0, all = true;
+      list.forEach(function (w, i) {
+        var last = i === list.length - 1;
+        var pre = live ? true : w.length >= 4;            // live: the word being typed can be the start of a word
+        var t = wscore(e.T, w, pre || last), s = wscore(e.S, w, pre || last), b = wscore(e.B, w, pre || last);
+        if (!t && !s && !b) { all = false; return; }
+        if (t || s) inHead++;
+        total += t * 100 + s * 35 + b * 6;
+      });
+      if (!all) return;
+      var phrase = norm(q);
+      if (e.T === phrase || e.T.indexOf(phrase) === 0) total += 400;  // title starts with what was typed
+      else if (phrase.indexOf(" ") > 0 && (" " + e.T).indexOf(" " + phrase) >= 0) total += 150;   // several words typed in order
+      if (e.code && norm(e.code) === phrase) total += 500;            // typed a spec number, e.g. 4.1.3.2 or ws 2.3
+      if (prefer && (wscore(e.T, prefer) || wscore(e.S, prefer))) total += 150;   // matches the guessed word
+      if (e.soon) total -= 40;
+      res.push({ e: e, score: total, head: inHead === list.length });
+    });
+    return res.sort(function (a, b) { return b.score - a.score; });
+  }
+  var r = score(qw), fixed = null;
+  if (!r.length) {   // nothing found: try fixing spelling one word at a time
+    var fw = qw.map(function (w) { return (words(w)[0] && wscore(VOCAB.join(" "), w, true)) ? w : (fixTypo(w) || w); });
+    if (fw.join(" ") !== qw.join(" ")) { r = score(fw); if (r.length) fixed = fw.join(" "); }
+  }
+  return { results: r, fixed: fixed, words: fixed ? words(fixed) : qw };
+}
+function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function highlight(text, ws) {
+  var h = esc(text);
+  ws.filter(function (w) { return w.length > 1; }).forEach(function (w) {
+    h = h.replace(new RegExp("(^|[^A-Za-z0-9>])(" + w.replace(/[.]/g, "\\.") + "[A-Za-z]*)", "gi"), "$1\u0001$2\u0002");
+  });
+  return h.replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
+}
+function snippet(e, ws) {   // a short bit of the body text around the first match
+  var src = [e.body].join(" "), low = src.toLowerCase(), at = -1;
+  ws.forEach(function (w) { var i = low.indexOf(w); if (i >= 0 && (at < 0 || i < at)) at = i; });
+  if (at < 0) return "";
+  var start = Math.max(0, src.lastIndexOf(" ", Math.max(0, at - 50)) + 1), end = src.indexOf(" ", at + 110); if (end < 0) end = src.length;
+  return (start > 0 ? "… " : "") + src.slice(start, end).trim() + (end < src.length ? " …" : "");
+}
+(function () {
+  var input = document.getElementById("srchInput"), ghost = document.getElementById("srchGhost"), box = document.getElementById("srchResults");
+  var help = document.getElementById("srchHelp"), tog = document.getElementById("suggestToggle");
+  var live = true; try { live = localStorage.getItem("science.suggest") !== "off"; } catch (e) {}
+  var sel = -1, guess = "";
+  function syncTog() { tog.setAttribute("aria-checked", live ? "true" : "false");
+    help.textContent = live ? "" : "Suggestions are off: press Enter or Search to see results."; }
+  tog.addEventListener("click", function () { live = !live; store("science.suggest", live ? "on" : "off"); syncTog(); setGhost(); if (live) show(); });
+  syncTog();
+
+  function setGhost() {   // guess the rest of the word being typed, shown in grey; Tab or → accepts it
+    guess = ""; ghost.innerHTML = "";
+    var v = input.value;
+    if (!live || !v || / $/.test(v)) return;
+    searchIndex();
+    var last = norm(v).split(" ").pop();
+    if (last.length < 2) return;
+    for (var i = 0; i < VOCAB.length; i++) if (VOCAB[i].indexOf(last) === 0 && VOCAB[i] !== last) { guess = VOCAB[i].slice(last.length); break; }
+    if (guess) ghost.innerHTML = '<span class="typed">' + esc(v) + "</span>" + esc(guess);
+  }
+  function close() { box.hidden = true; box.innerHTML = ""; view.hidden = false; sel = -1; }
+  function open(e) { if (e.soon) return; input.value = ""; setGhost(); close(); if (location.hash.replace(/^#/, "") === e.hash) render(); else go(e.hash); }
+  function item(r, ws) {
+    var e = r.e, sn = r.head ? "" : snippet(e, ws);
+    var tags = el("span", { class: "tags" });
+    if (e.soon) tags.appendChild(tag("soon", "Soon"));
+    if (e.quiz) tags.appendChild(tag("ready", "Quiz"));
+    var ht = htTags(e); if (ht) tags.appendChild(ht);
+    var b = el("button", { class: "srch-item", type: "button", onclick: function () { open(e); } }, [
+      el("span", { class: "gi", text: e.icon, "aria-hidden": "true" }),
+      el("span", { class: "tx" }, [
+        el("span", { class: "t", html: (e.code ? '<span class="muted">' + esc(e.code) + "</span> " : "") + highlight(e.title, ws) }),
+        e.sub ? el("span", { class: "s", html: highlight(e.sub, ws) }) : null,
+        sn ? el("span", { class: "snip", html: highlight(sn, ws) }) : null,
+        el("span", { class: "where", text: e.kind + " · " + e.where })]),
+      tags.childNodes.length ? tags : null]);
+    if (e.soon) { b.disabled = true; b.title = "Coming soon"; }
+    return b;
+  }
+  function show() {
+    var q = input.value.trim();
+    if (!q) { close(); return; }
+    var pw = guess ? norm(q).split(" ").pop() + guess : ""; var r = runSearch(q, live, pw), ws = r.words || [];
+    box.innerHTML = ""; sel = -1;
+    if (r.fixed) box.appendChild(el("p", { class: "srch-fix", html: "No results for <b>" + esc(q) + "</b>. Showing results for <b>" + esc(r.fixed) + "</b>." }));
+    var top = r.results.filter(function (x) { return x.head; }), rest = r.results.filter(function (x) { return !x.head; });
+    function group(label, list) { if (!list.length) return; box.appendChild(el("div", { class: "srch-group", text: label + " (" + list.length + ")" }));
+      var l = el("div", { class: "srch-list" }); list.forEach(function (x) { l.appendChild(item(x, ws)); }); box.appendChild(l); }
+    group("Best matches", top);
+    group(top.length ? "Also mentioned in" : "Mentioned in", rest);
+    if (!r.results.length) box.appendChild(el("div", { class: "srch-none", html: "Nothing found for <b>" + esc(q) + "</b>. Try a shorter word, or a spec number like <b>4.1.3.2</b> or <b>WS 2.3</b>." }));
+    box.hidden = false; view.hidden = true;
+  }
+  function move(d) {
+    var items = box.querySelectorAll(".srch-item:not(:disabled)"); if (!items.length) return;
+    if (sel >= 0 && items[sel]) items[sel].classList.remove("on");
+    sel = Math.max(0, Math.min(items.length - 1, sel + d)); items[sel].classList.add("on"); items[sel].scrollIntoView({ block: "nearest" });
+  }
+  input.addEventListener("input", function () { setGhost(); if (live) show(); else if (!input.value.trim()) close(); });
+  input.addEventListener("keydown", function (ev) {
+    if ((ev.key === "Tab" || ev.key === "ArrowRight") && guess && input.selectionStart === input.value.length) {
+      ev.preventDefault(); input.value += guess + " "; setGhost(); show(); return; }
+    if (ev.key === "ArrowDown") { ev.preventDefault(); if (box.hidden) show(); move(1); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); move(-1); }
+    else if (ev.key === "Enter") { ev.preventDefault();
+      var on = box.querySelector(".srch-item.on");
+      if (on && !box.hidden) on.click(); else show(); }
+    else if (ev.key === "Escape") { input.value = ""; setGhost(); close(); }
+  });
+  document.getElementById("srchGo").addEventListener("click", function () { show(); input.focus(); });
+  input.addEventListener("scroll", function () { ghost.scrollLeft = input.scrollLeft; });
+  document.addEventListener("keydown", function (ev) {   // press / to jump to the search box
+    if (ev.key === "/" && document.activeElement !== input && !/input|textarea/i.test(document.activeElement.tagName)) { ev.preventDefault(); input.focus(); }
+  });
+  window.addEventListener("hashchange", function () { if (!box.hidden) { input.value = ""; setGhost(); close(); } });
+  window.searchFor = function (q) { input.value = q; setGhost(); show(); };   // used for testing
+})();
+
+// ---------- Router ----------
+function render() {
+  var parts = (location.hash.replace(/^#\/?/, "") || "home").split("/");
+  view.innerHTML = "";
+  document.getElementById("scroller").scrollTop = 0;
+  if (parts[0] === "ws") { if (parts[1]) renderWsItem(parts[1]); else renderWs(); }
+  else if (parts[0] === "biology") {
+    var t = parts[1] && findTopic(parts[1]);
+    if (t && t.areas) { if (parts[2]) renderSub(t, parts[2]); else renderTopic(t); }
+    else renderBiology();
+  } else renderHome();
+}
+window.addEventListener("hashchange", render);
+
+// Quizzes post their height; grow the iframe to fit.
+window.addEventListener("message", function (e) {
+  if (!e.data || typeof e.data.mcqWidgetHeight !== "number") return;
+  document.querySelectorAll(".quiz-frame").forEach(function (f) { if (f.contentWindow === e.source) f.style.height = (e.data.mcqWidgetHeight + 4) + "px"; });
+});
+
+// ---------- Header controls ----------
+(function () {
+  var tierPick = document.getElementById("tierPick");
+  if (!SHOW_TIER_SWITCH) { tierPick.remove(); root.classList.remove("tier-f"); }
+  var tbtns = Array.prototype.slice.call(tierPick.querySelectorAll("button"));
+  function syncTier() { var f = isFoundation(); tbtns.forEach(function (b) { b.setAttribute("aria-checked", (b.dataset.tier === "foundation") === f ? "true" : "false"); }); }
+  tbtns.forEach(function (b) { b.addEventListener("click", function () {
+    root.classList.toggle("tier-f", b.dataset.tier === "foundation"); store("science.tier", b.dataset.tier); syncTier(); SEARCH_INDEX = null; render(); var si = document.getElementById("srchInput"); if (si.value.trim() && window.searchFor) window.searchFor(si.value);
+  }); });
+  syncTier();
+
+  var btns = Array.prototype.slice.call(document.querySelectorAll("#themePick button"));
+  function syncTheme() { var cur = root.getAttribute("data-theme") || "light"; btns.forEach(function (b) { b.setAttribute("aria-checked", b.dataset.t === cur ? "true" : "false"); }); }
+  btns.forEach(function (b) { b.addEventListener("click", function () {
+    if (b.dataset.t === "light") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", b.dataset.t);
+    store("science.theme", b.dataset.t); syncTheme();
+  }); });
+  syncTheme();
+
+  function sw(id, cls, key, onWhenClass) {
+    var b = document.getElementById(id);
+    function sync() { var has = root.classList.contains(cls); b.setAttribute("aria-checked", (onWhenClass ? has : !has) ? "true" : "false"); }
+    b.addEventListener("click", function () { root.classList.toggle(cls); var on = b.getAttribute("aria-checked") !== "true"; store(key, on ? "on" : "off"); sync(); });
+    sync();
+  }
+  sw("bigToggle", "big", "science.big", true);
+  sw("motionToggle", "no-motion", "science.motion", false);
+  document.getElementById("homeBtn").addEventListener("click", function () { go("home"); });
+})();
+render();
+</script>
+</body>
+</html>
