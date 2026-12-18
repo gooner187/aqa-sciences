@@ -246,13 +246,14 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
    Screens: Science (3 subjects) > Biology (7 topics) > 4.1 Cell biology > sub-topic
 
    EDITING GUIDE
-   - QUIZZES: put a quiz's web address against its spec number, e.g.
-       "4.1.1.1": "https://www.gcsecs.com/quizzes/eukaryotes-prokaryotes.html"
-     The sub-topic page then shows the quiz instead of the "coming soon" box.
-     For more than one quiz on a spec number, use a list of [name, address]:
-       "4.1.1.1": [["Eukaryotes and prokaryotes", "../quizzes/eukaryotes-prokaryotes.html"],
-                   ["Cell size and scale", "../quizzes/cell-size-and-scale.html"]]
-     The page then shows a button for each quiz above the quiz.
+   - QUIZZES: list each quiz against its spec number as [name, address].
+     Addresses follow the GitHub repo (gooner187/aqa-sciences), where this file
+     sits in 01-dashboard/ and Biology quizzes sit in 02-Biology/<spec folder>/:
+       "4.1.1.1": [["Eukaryotes and prokaryotes", bio("4.1.1.1 Eukaryotes and prokaryotes", "01 - eukaryotes-prokaryotes.html")]]
+     bio(folder, file) builds "../02-Biology/<folder>/<file>" and turns spaces into %20.
+     Folder and file names must match GitHub exactly (capitals and spaces count).
+     An empty address ("") hides that quiz until it is uploaded.
+     The sub-topic page shows a button for each quiz above the quiz.
    - TIERS: mark an item ht:true when the spec says (HT only) for the whole
      item; it is hidden when a student picks Foundation. ht:"part" means the
      item has some HT paragraphs, so it gets a small "Some HT" tag instead.
@@ -263,18 +264,23 @@ var SHOW_TIER_SWITCH = true;
 
 /* LEARN: interactive explainers shown above the quiz on a sub-topic page,
    spec number -> [[name, url], ...]. */
+var BIOLOGY_FOLDER = "../02-Biology/";
+function bio(folder, file) { return BIOLOGY_FOLDER + encodeURI(folder + "/" + file); }
+var F4111 = "4.1.1.1 Eukaryotes and prokaryotes";
+var F4112 = "4.1.1.2 Animal and plant cells";   /* folder not on GitHub yet */
+
 var LEARN = {
-  "4.1.1.1": [["Orders of magnitude explorer", "../explainers/orders-of-magnitude-explainer.html"]]
+  "4.1.1.1": [["Orders of magnitude explorer", bio(F4111, "04 - orders-of-magnitude-explainer.html")]]
 };
 
 var QUIZZES = {
-  "4.1.1.1": [["Eukaryotes and prokaryotes", "../quizzes/eukaryotes-prokaryotes.html"],
-              ["Cell size and scale", "../quizzes/cell-size-and-scale.html"],
-              ["Bacterial cell", "../quizzes/bacterial-cell.html"],
-              ["Bacterial cell functions", "../quizzes/bacterial-cell-functions.html"],
-              ["Orders of magnitude", "../quizzes/orders-of-magnitude.html"],
-              ["Comparing orders of magnitude", "../quizzes/comparing-orders-of-magnitude.html"]],
-  "4.1.1.2": [["Animal cell", "../quizzes/animal-cell.html"]],
+  "4.1.1.1": [["Eukaryotes and prokaryotes", bio(F4111, "01 - eukaryotes-prokaryotes.html")],
+              ["Cell size and scale", bio(F4111, "02 - cell-size-and-scale.html")],
+              ["Bacterial cell", bio(F4111, "03 - bacterial-cell.html")],
+              ["Comparing orders of magnitude", bio(F4111, "05 - comparing-orders-of-magnitude.html")],
+              ["Orders of magnitude", bio(F4111, "06 - orders-of-magnitude.html")],
+              ["Bacterial cell functions", bio(F4111, "07 - bacterial-cell-functions.html")]],
+  "4.1.1.2": [["Animal cell", ""]],   /* not on GitHub yet: upload to F4112 as "01 - animal-cell.html", then use bio(F4112, "01 - animal-cell.html") */
   "4.1.1.3": "", "4.1.1.4": "", "4.1.1.5": "",
   "4.1.2.1": "", "4.1.2.2": "", "4.1.2.3": "",
   "4.1.3.1": "", "4.1.3.2": "", "4.1.3.3": "",
