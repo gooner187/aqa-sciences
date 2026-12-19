@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Widget</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  /* ============ THEME TOKENS (values verified against WCAG AA, see spec) ============ */
+  body[data-theme="light"]{
+    --pageBg:#F7F5F1; --text:#1F2421; --secondary:#636A78; --mutedLabel:#736E64; --wordmark:#8A8477;
+    --cardBg:#FFFFFF; --cardBorder:#E5E1D8; --badgeBg:#F1EFE9; --badgeText:#636A78;
+    --accent:#3B5BDB; --accentBg:#F5F7FF; --accentBadgeBg:#E8ECFC; --accentText:#3B5BDB;
+    --navDoneBorder:#1F2421; --navDoneText:#1F2421; --navDoneBg:#FFFFFF;
+    --navLockedBg:#EDEAE3; --navLockedText:#B5AF9F;
+    --iconBg:#FFFFFF; --iconBorder:#E5E1D8; --iconColor:#1F2421;
+    --correctBg:#E4F5EC; --correctText:#0F9D6C; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="dark"]{
+    --pageBg:#1B1D1B; --text:#F2F0EA; --secondary:#A9A79E; --mutedLabel:#8C897E; --wordmark:#8C897E;
+    --cardBg:#262825; --cardBorder:#3A3C37; --badgeBg:#33352F; --badgeText:#A9A79E;
+    --accent:#7C93F2; --accentBg:#2A2D45; --accentBadgeBg:#33375C; --accentText:#AAB8FA;
+    --navDoneBorder:#F2F0EA; --navDoneText:#F2F0EA; --navDoneBg:#262825;
+    --navLockedBg:#2E302B; --navLockedText:#65635A;
+    --iconBg:#262825; --iconBorder:#3A3C37; --iconColor:#F2F0EA;
+    --correctBg:#1E3A2E; --correctText:#5FD9A4; --incorrectBg:#3B2323; --incorrectText:#F28B8B;
+  }
+  body[data-theme="accessible"]{
+    --pageBg:#FDF6E3; --text:#3B3A36; --secondary:#6B675D; --mutedLabel:#757161; --wordmark:#8A8574;
+    --cardBg:#FFFBEF; --cardBorder:#E8DCC0; --badgeBg:#F3E9D2; --badgeText:#6B675D;
+    --accent:#6B4A94; --accentBg:#F1EAF7; --accentBadgeBg:#E6D9F0; --accentText:#5A3D7D;
+    --navDoneBorder:#3B3A36; --navDoneText:#3B3A36; --navDoneBg:#FFFBEF;
+    --navLockedBg:#EFE6CE; --navLockedText:#B3A98C;
+    --iconBg:#FFFBEF; --iconBorder:#E8DCC0; --iconColor:#3B3A36;
+    --correctBg:#E9E4CC; --correctText:#4A5D3A; --incorrectBg:#F1DCCB; --incorrectText:#8A4A2E;
+  }
+  body[data-theme="ocean"]{
+    --pageBg:#F3F6FB; --text:#182233; --secondary:#5C6B84; --mutedLabel:#656F7F; --wordmark:#8A97AC;
+    --cardBg:#FFFFFF; --cardBorder:#DCE4F0; --badgeBg:#EAF0FA; --badgeText:#5C6B84;
+    --accent:#1D6FE0; --accentBg:#E9F1FE; --accentBadgeBg:#D6E7FD; --accentText:#1B67D2;
+    --navDoneBorder:#182233; --navDoneText:#182233; --navDoneBg:#FFFFFF;
+    --navLockedBg:#E4EAF3; --navLockedText:#A8B4C7;
+    --iconBg:#FFFFFF; --iconBorder:#DCE4F0; --iconColor:#182233;
+    --correctBg:#E1F3EC; --correctText:#0F9D6C; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="forest"]{
+    --pageBg:#F2F8F6; --text:#122420; --secondary:#4E6A61; --mutedLabel:#5D766E; --wordmark:#7FA096;
+    --cardBg:#FFFFFF; --cardBorder:#D8EAE3; --badgeBg:#E6F3EE; --badgeText:#4E6A61;
+    --accent:#0E8F72; --accentBg:#E4F5EF; --accentBadgeBg:#CFEEE3; --accentText:#0A7D62;
+    --navDoneBorder:#122420; --navDoneText:#122420; --navDoneBg:#FFFFFF;
+    --navLockedBg:#DEEEE7; --navLockedText:#9BBBB0;
+    --iconBg:#FFFFFF; --iconBorder:#D8EAE3; --iconColor:#122420;
+    --correctBg:#DCEFE6; --correctText:#0E8F72; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="plum"]{
+    --pageBg:#F7F2FA; --text:#28183A; --secondary:#6F5C82; --mutedLabel:#796A88; --wordmark:#9987AD;
+    --cardBg:#FFFFFF; --cardBorder:#E7DAF0; --badgeBg:#F1E7F7; --badgeText:#6F5C82;
+    --accent:#8034C2; --accentBg:#F1E6FA; --accentBadgeBg:#E4D0F5; --accentText:#8034C2;
+    --navDoneBorder:#28183A; --navDoneText:#28183A; --navDoneBg:#FFFFFF;
+    --navLockedBg:#EBDFF3; --navLockedText:#B49FC6;
+    --iconBg:#FFFFFF; --iconBorder:#E7DAF0; --iconColor:#28183A;
+    --correctBg:#E7E0F2; --correctText:#5A3D7D; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+
+  body[data-fontsize="normal"]{ --qSize:21px; --qLine:1.45; --aSize:15.5px; --badgeSize:13px; --btnPad:16px 18px; }
+  body[data-fontsize="larger"]{ --qSize:24px; --qLine:1.45; --aSize:17.5px; --badgeSize:14px; --btnPad:18px 18px; }
+  body[data-fontsize="largest"]{ --qSize:27px; --qLine:1.4; --aSize:19.5px; --badgeSize:15px; --btnPad:20px 18px; }
+
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:'DM Sans',system-ui,sans-serif;
+    background: var(--pageBg);
+    color: var(--text);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  button{ font-family:inherit; }
+  #app{ width:100%; max-width:640px; margin:0 auto; position:relative; overflow:hidden; }
+  .mono{ font-family:'Space Mono',monospace; }
+
+  /* ---- header ---- */
+  .hdr{ display:flex; justify-content:space-between; align-items:center; padding:20px 24px; gap:8px; flex-wrap:wrap; }
+  .hdr-title{ font-family:'Space Mono',monospace; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--wordmark); }
+  .hdr-controls{ display:flex; align-items:center; gap:8px; }
+  .icon-btn{ width:36px; height:36px; border-radius:999px; border:1.5px solid var(--iconBorder); background:var(--iconBg); color:var(--iconColor); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .icon-btn:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .qbadge{ background:var(--cardBg); border:1.5px solid var(--cardBorder); border-radius:999px; padding:6px 12px; font-family:'Space Mono',monospace; font-size:12px; white-space:nowrap; }
+
+  /* ---- title screen ---- */
+  .title-wrap{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:24px 40px 8px; }
+  .eyebrow{ font-family:'Space Mono',monospace; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); }
+  h1.qtitle{ margin:0; font-size:34px; font-weight:700; line-height:1.15; }
+  .sub{ margin:0; font-size:16px; color:var(--secondary); }
+  .btn-primary{ margin-top:10px; padding:16px 44px; border-radius:999px; border:none; background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 10px 24px rgba(59,91,219,0.28); }
+  .btn-secondary{ margin-top:4px; padding:10px 26px; border-radius:999px; border:1.5px solid var(--cardBorder); background:var(--cardBg); color:var(--secondary); font-size:13.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+  .footer-hint{ margin:18px 40px 26px; text-align:center; font-size:13px; color:var(--mutedLabel); }
+  .progress-badge{ display:inline-flex; align-items:center; gap:7px; padding:6px 14px; border-radius:999px; background:var(--badgeBg); border:1px solid var(--cardBorder); font-family:'Space Mono',monospace; font-size:12px; color:var(--secondary); }
+
+  /* ---- consent banner ---- */
+  .consent-row{ display:flex; align-items:flex-start; gap:10px; margin:22px 32px 4px; padding:12px 14px; border-radius:12px; background:var(--badgeBg); border:1px solid var(--cardBorder); text-align:left; }
+  .consent-row input[type=checkbox]{ width:20px; height:20px; flex:0 0 auto; margin-top:1px; accent-color: var(--accent); }
+  .consent-row label{ font-size:12.5px; line-height:1.5; color:var(--secondary); cursor:pointer; }
+
+  /* ---- video ---- */
+  .video-wrap{ padding: 0 24px; }
+  .video-toggle{ display:none; align-items:center; gap:6px; background:var(--cardBg); border:1.5px solid var(--cardBorder); border-radius:999px; padding:5px 12px 5px 10px; font-size:11.5px; font-weight:600; color:var(--accent); cursor:pointer; margin: 0 24px 8px; }
+  .video-frame{ width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; border:1.5px solid var(--cardBorder); margin-bottom:10px; }
+  .video-frame iframe{ width:100%; height:100%; border:0; display:block; }
+  .video-collapsible{ overflow:hidden; transition:max-height .28s ease, margin .28s ease; }
+
+  /* ---- question screen ---- */
+  .qbody{ padding: 4px 32px 0; }
+  h2.qtext{ margin:20px 0 22px; font-size:var(--qSize); font-weight:600; line-height:var(--qLine); }
+  .q-image-wrap{ margin:0 0 20px; border-radius:14px; overflow:hidden; border:1.5px solid var(--cardBorder); cursor:zoom-in; position:relative; }
+  /* Pictures are never stretched past their real size (stretching is what
+     makes a small picture blurry); they sit centred on a white panel instead. */
+  .q-image-wrap{ background:#fff; display:flow-root; }
+  .q-image-wrap img + .zoom-hint{ margin-top:4px; }
+  .q-image-wrap img{ display:block; width:auto; max-width:100%; max-height:420px; margin:0 auto; }
+  .zoom-hint{ position:static; float:right; margin:0 10px 10px 0; display:inline-flex; align-items:center; gap:6px; padding:6px 11px 6px 9px; border-radius:999px; background:rgba(20,22,20,0.78); color:#fff; font-family:'Space Mono',monospace; font-size:11.5px; font-weight:700; letter-spacing:.3px; pointer-events:none; }
+  .zoom-hint .t-touch{ display:none; }
+  @media (hover:none){ .zoom-hint .t-touch{ display:inline; } .zoom-hint .t-mouse{ display:none; } }
+  .q-image-wrap:hover .zoom-hint, .q-image-wrap:focus-visible .zoom-hint{ background:var(--accent); }
+  .answers{ display:flex; flex-direction:column; gap:12px; }
+  .ans-btn{ display:flex; align-items:center; gap:14px; width:100%; padding:var(--btnPad); border-radius:14px; border:2px solid var(--cardBorder); background:var(--cardBg); font-size:var(--aSize); color:var(--text); text-align:left; cursor:pointer; }
+  .ans-btn.selected{ border-color:var(--accent); background:var(--accentBg); }
+  .ans-btn:disabled{ cursor:default; opacity:.88; }
+  .ans-badge{ flex:0 0 auto; width:26px; height:26px; border-radius:8px; background:var(--badgeBg); display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:var(--badgeSize); color:var(--badgeText); }
+  .ans-btn.selected .ans-badge{ background:var(--accentBadgeBg); color:var(--accentText); }
+
+  .fill-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .fill-input{ flex:1 1 200px; min-width:160px; padding:14px 16px; border-radius:14px; border:2px solid var(--cardBorder); background:var(--cardBg); color:var(--text); font-size:var(--aSize); font-family:inherit; }
+  .fill-input:focus{ outline:none; border-color:var(--accent); }
+  .fill-check-btn{ margin-top:0; padding:14px 28px; white-space:nowrap; }
+
+  /* ---- extra question types ---- */
+  .hint-line{ margin:-10px 0 12px; font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--mutedLabel); }
+  .check-box{ border-radius:6px; border:1.5px solid var(--cardBorder); background:var(--cardBg); }
+  .ans-btn.selected .check-box{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .submit-row{ margin-top:16px; display:flex; }
+  .submit-row .btn-primary{ margin-top:0; padding:14px 28px; }
+  .drop-select{ flex:1 1 220px; min-width:160px; padding:14px 16px; border-radius:14px; border:2px solid var(--cardBorder); background:var(--cardBg); color:var(--text); font-size:var(--aSize); font-family:inherit; cursor:pointer; }
+  .drop-select.inline{ flex:none; min-width:0; font-size:inherit; font-weight:600; padding:2px 8px; margin:0 4px; border-radius:10px; border-color:var(--accent); color:var(--accentText); background:var(--accentBg); vertical-align:baseline; max-width:100%; }
+  .para-input{ width:100%; min-height:140px; padding:14px 16px; border-radius:14px; border:2px solid var(--cardBorder); background:var(--cardBg); color:var(--text); font-size:var(--aSize); font-family:inherit; line-height:1.5; resize:vertical; display:block; }
+  .para-input:focus, .drop-select:focus{ outline:none; border-color:var(--accent); }
+  /* iPhone/iPad Safari zooms the page in on any text box or dropdown under 16px
+     when it's tapped, and doesn't zoom back out. Keep them at 16px or more. */
+  .fill-input, .para-input, .drop-select{ font-size:max(16px, var(--aSize)); }
+  .drop-select.inline{ font-size:inherit; }
+  .model-box{ margin-top:18px; padding:16px 18px; border-radius:14px; background:var(--accentBg); border:1.5px solid var(--accent); }
+  .model-label{ font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--accentText); }
+  .model-box ul{ margin:8px 0 0; padding-left:20px; font-size:var(--aSize); line-height:1.5; }
+  .model-box li + li{ margin-top:4px; }
+  .self-q{ margin:16px 0 10px; font-size:15px; font-weight:600; }
+  .self-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .self-btn{ display:inline-flex; align-items:center; gap:7px; padding:12px 22px; border-radius:999px; border:2px solid var(--cardBorder); background:var(--cardBg); color:var(--text); font-size:15px; font-weight:600; cursor:pointer; }
+  .self-btn.yes.selected{ background:var(--correctBg); border-color:var(--correctText); color:var(--correctText); }
+  .self-btn.no.selected{ background:var(--incorrectBg); border-color:var(--incorrectText); color:var(--incorrectText); }
+  .saved-note{ margin:14px 0 0; font-size:13.5px; color:var(--secondary); }
+  .scale-row{ display:flex; gap:6px; }
+  .scale-btn{ flex:1 1 0; min-width:0; height:52px; border-radius:12px; border:2px solid var(--cardBorder); background:var(--cardBg); color:var(--text); font-family:'Space Mono',monospace; font-size:var(--aSize); font-weight:700; cursor:pointer; padding:0; }
+  .scale-btn.selected{ border-color:var(--accent); background:var(--accent); color:#fff; }
+  .scale-labels{ display:flex; justify-content:space-between; gap:12px; margin-top:8px; font-size:13px; color:var(--secondary); }
+  .scale-labels span:last-child{ text-align:right; }
+  .star-row{ display:flex; gap:4px; flex-wrap:wrap; }
+  .star-btn{ width:50px; height:50px; border:none; background:none; padding:3px; cursor:pointer; color:var(--navLockedText); border-radius:10px; }
+  .star-btn.on{ color:#E3AC1C; }
+  .star-btn svg{ width:100%; height:100%; display:block; }
+  .rating-caption{ margin:8px 0 0; font-size:12px; color:var(--secondary); }
+  .chip.neutral{ background:var(--badgeBg); color:var(--badgeText); }
+  .review-answer.pre{ white-space:pre-wrap; }
+  @media (max-width:480px){
+    .scale-row{ gap:4px; }
+    .scale-btn{ height:46px; border-radius:10px; }
+    .star-btn{ width:42px; height:42px; }
+  }
+
+  /* ---- picture layouts (questions with a main picture) ---- */
+  .layout-bar{ display:flex; justify-content:flex-end; margin:6px 0 -6px; }
+  .layout-btn{ display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--cardBorder); background:var(--cardBg); color:var(--secondary); font-size:12.5px; font-weight:600; cursor:pointer; }
+  .layout-btn:hover{ border-color:var(--accent); color:var(--accentText); }
+  .layout-count{ font-size:10.5px; color:var(--mutedLabel); }
+  .pic-layout{ display:grid; gap:20px; align-items:start; }
+  .pic-layout .q-image-wrap{ margin:0; }
+  .pic-layout.layout-side, .pic-layout.layout-right{ grid-template-columns:1fr 1fr; }
+  .pic-layout.layout-right .pic-col{ order:2; }
+  .pic-layout.layout-top, .pic-layout.layout-big{ grid-template-columns:1fr; }
+  .pic-layout.layout-big .q-image-wrap img{ width:100%; max-height:none; }
+  .pic-layout.layout-big .answers{ display:grid; grid-template-columns:1fr 1fr; }
+  .pic-layout.layout-small{ grid-template-columns:120px 1fr; gap:14px; }
+  .pic-layout.layout-small .zoom-hint{ float:none; display:flex; justify-content:center; margin:0; border-radius:0; padding:5px 0; }
+  .pic-layout.layout-small .zoom-hint span{ display:none !important; }
+  .pic-layout.layout-side .ans-btn, .pic-layout.layout-right .ans-btn{ padding:14px 14px; gap:10px; }
+  @media (max-width:480px){
+    .pic-layout{ gap:12px; }
+    .pic-layout.layout-small{ grid-template-columns:84px 1fr; }
+    .pic-layout.layout-side .zoom-hint, .pic-layout.layout-right .zoom-hint{ float:none; display:flex; justify-content:center; margin:0; border-radius:0; font-size:10.5px; }
+    .pic-layout.layout-big .answers{ grid-template-columns:1fr; }
+  }
+
+  .img-answers{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .img-ans{ position:relative; border-radius:14px; overflow:hidden; border:2px solid var(--cardBorder); background:var(--cardBg); cursor:pointer; padding:0; }
+  .img-ans.selected{ border-color:var(--accent); }
+  .img-ans.img-check.selected{ box-shadow:0 0 0 2px var(--accent); background:var(--accentBg); }
+  .img-ans.img-check .check-box{ position:absolute; top:8px; left:8px; width:28px; height:28px; border-radius:7px; }
+  .img-ans.img-check.selected .check-box{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .img-ans img{ width:100%; display:block; aspect-ratio:4/3; object-fit:contain; background:var(--badgeBg); }
+  .img-ans .ans-badge{ position:absolute; top:8px; left:8px; background:var(--cardBg); border:1px solid var(--cardBorder); }
+  .img-zoom-btn{ position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:999px; border:1px solid var(--cardBorder); background:rgba(255,255,255,0.92); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  @media (hover:hover){ .img-zoom-btn{ opacity:0; transition:opacity .15s; } .img-ans:hover .img-zoom-btn, .img-ans:focus-within .img-zoom-btn{ opacity:1; } }
+
+  .finish-row{ margin-top:22px; display:flex; justify-content:center; }
+
+  /* ---- nav ---- */
+  .nav-section{ margin-top:26px; border-top:1px solid var(--cardBorder); padding-top:18px; }
+  .nav-label{ margin:0 0 12px; font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--mutedLabel); }
+  .nav-btn{ width:44px; height:44px; border-radius:999px; font-family:'Space Mono',monospace; font-size:13px; display:flex; align-items:center; justify-content:center; padding:0; flex:0 0 44px; }
+  .nav-btn.answered{ background:var(--navDoneBg); border:1.5px solid var(--navDoneBorder); color:var(--navDoneText); font-weight:600; cursor:pointer; }
+  .nav-btn.current{ background:var(--accent); border:1.5px solid var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+  .nav-btn.locked{ background:var(--navLockedBg); border:1.5px solid var(--cardBorder); color:var(--navLockedText); cursor:not-allowed; }
+  .nav-row{ display:flex; flex-wrap:wrap; gap:8px; padding-bottom:24px; }
+  .nav-strip{ display:none; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; padding-bottom:24px; }
+  .nav-strip .nav-btn{ scroll-snap-align:center; }
+  .nav-grid-outer{ display:flex; align-items:center; gap:10px; padding-bottom:24px; }
+  .nav-grid-viewport{ overflow:hidden; flex:1 1 auto; }
+  .nav-grid-track{ display:flex; transition:transform .4s cubic-bezier(.65,0,.35,1); }
+  .nav-grid-page{ flex:0 0 100%; box-sizing:border-box; display:grid; grid-template-columns:repeat(10,1fr); grid-auto-rows:44px; gap:8px; }
+  .nav-grid-page.tight{ column-gap:3px; }
+  .nav-arrow{ flex:0 0 auto; width:32px; height:96px; border-radius:12px; border:1.5px solid var(--accent); background:var(--cardBg); color:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .nav-arrow:disabled{ visibility:hidden; }
+  .restart-mid{ display:flex; justify-content:center; margin: 6px 0 0; }
+  .restart-mid button{ background:none; border:none; color:var(--secondary); font-size:12.5px; text-decoration:underline; cursor:pointer; padding:6px; }
+
+  /* ---- results ---- */
+  .result-card{ margin:8px 32px 0; background:var(--cardBg); border:1.5px solid var(--cardBorder); border-radius:22px; padding:36px 32px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  /* Perfect-score badge: a real <img> (drawn from a hidden <canvas>, see
+     syncCompletionBadge) so right-click "Copy image" / "Save image as", and
+     long-press-save on mobile, work exactly like any other picture. */
+  .badge-score-row{ display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; width:100%; }
+  .badge-wrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0; gap:8px; }
+  .badge-actions{ display:flex; gap:8px; justify-content:center; }
+  .badge-act{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--cardBorder); background:var(--cardBg); color:var(--secondary); font-size:12.5px; font-weight:600; cursor:pointer; }
+  .badge-act:hover{ border-color:var(--accent); color:var(--accentText); }
+  .badge-date{ margin:0; font-size:12.5px; font-weight:600; color:var(--secondary); }
+  .badge-msg{ min-height:16px; margin:0; font-size:12px; color:var(--secondary); text-align:center; max-width:220px; }
+  .badge-img{ max-width:170px; width:170px; height:auto; display:block; }
+  .score-block{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .result-score{ font-family:'Space Mono',monospace; font-size:52px; font-weight:700; color:var(--accent); line-height:1; margin-top:4px; }
+  .review-header{ display:flex; align-items:center; justify-content:center; gap:8px; margin:32px 0 16px; color:var(--mutedLabel); font-family:'Space Mono',monospace; font-size:12px; letter-spacing:.5px; text-transform:uppercase; }
+  .review-list{ padding:0 32px 40px; display:flex; flex-direction:column; gap:14px; }
+  .review-card{ background:var(--cardBg); border:1.5px solid var(--cardBorder); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:8px; }
+  .review-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .review-qtext{ font-size:14.5px; font-weight:500; line-height:1.4; flex:1; }
+  .chip{ flex:0 0 auto; display:flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-family:'Space Mono',monospace; font-size:11px; font-weight:700; }
+  .chip.correct{ background:var(--correctBg); color:var(--correctText); }
+  .chip.incorrect{ background:var(--incorrectBg); color:var(--incorrectText); }
+  .review-answer{ font-size:13px; color:var(--secondary); }
+  .review-thumbs{ display:flex; gap:20px; }
+  .review-thumb-col{ display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+  .review-thumb-col span{ font-family:'Space Mono',monospace; font-size:10.5px; letter-spacing:.5px; text-transform:uppercase; }
+  .review-thumb{ width:72px; height:54px; border-radius:8px; object-fit:contain; background:var(--badgeBg); border:2px solid var(--cardBorder); }
+
+  /* ---- zoom overlay ---- */
+  .zoom-overlay{ position:absolute; inset:0; background:rgba(10,10,10,0.86); display:flex; align-items:center; justify-content:center; z-index:50; touch-action:none; }
+  .zoom-stage{ position:relative; width:92%; height:82%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .zoom-stage img{ max-width:100%; max-height:100%; object-fit:contain; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .zoom-stage img.zoomed{ cursor:grab; }
+  .zoom-stage img{ background:#fff; border-radius:6px; }
+  .zoom-stage img.dragging{ cursor:grabbing; }
+  .zoom-toolbar{ position:absolute; top:10px; right:10px; display:flex; gap:8px; }
+  .zoom-toolbar button{ width:40px; height:40px; border-radius:999px; border:none; background:rgba(255,255,255,0.14); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .zoom-toolbar button:hover, .zoom-toolbar button:focus-visible{ background:rgba(255,255,255,0.26); }
+  .zoom-alt{ position:absolute; bottom:10px; left:0; right:0; text-align:center; color:#e8e6e0; font-size:12px; font-family:'Space Mono',monospace; padding:0 20px; }
+
+  /* ---- error state ---- */
+  .error-box{ margin:40px 32px; padding:24px; border-radius:14px; background:var(--incorrectBg); border:1.5px solid var(--incorrectText); color:var(--text); text-align:center; }
+  .broken-q-note{ margin:12px 0; padding:14px; border-radius:10px; background:var(--incorrectBg); color:var(--incorrectText); font-size:13px; text-align:center; }
+
+  /* ---- mobile (<=480px): collapsible video, split header, swipeable nav strip only ---- */
+  @media (max-width:480px){
+    .hdr{ flex-direction:column; align-items:stretch; gap:9px; padding:14px 16px 0; }
+    .hdr-row1{ display:flex; justify-content:space-between; align-items:center; }
+    .hdr-row2{ display:flex; justify-content:space-between; align-items:center; }
+    .icon-btn{ width:32px; height:32px; }
+    .video-toggle{ display:inline-flex; }
+    .video-collapsible.collapsed{ max-height:0; margin:0; }
+    .qbody{ padding:4px 18px 0; }
+    .title-wrap{ padding:20px 20px 8px; }
+    h1.qtitle{ font-size:28px; }
+    .nav-grid-outer{ display:none; }
+    .nav-row{ display:none; }
+    .nav-strip{ display:flex !important; }
+    /* Shrink the badge and score number a bit so they still sit side by
+       side (not stacked) inside the narrower card on a phone. */
+    .result-card{ padding:28px 20px; margin-left:16px; margin-right:16px; }
+    .badge-score-row{ gap:10px; }
+    .badge-img{ width:120px; }
+    .result-score{ font-size:40px; }
+  }
+</style>
+</head>
+<body data-theme="light" data-fontsize="normal">
+<div id="app"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   QUIZ CONTENT — plain text. Edit ONLY this block (plus QUIZ_ID
+   and, for picture quizzes, IMAGES below) to make a new quiz.
+
+   HEADER (top lines, then one blank line):
+     TITLE: Quiz title
+     VIDEO: any YouTube link            (optional)
+
+   Each question is a block of lines; blank line between questions.
+   An optional first line  IMG: name | alt text  adds a picture
+   above any question. The question line's PREFIX sets its type:
+
+   (no prefix)  Multiple choice. FIRST answer line is correct;
+                options are shuffled. 2–7 text options, or 2–4
+                "IMG: name | alt text" picture options.
+   FILL:        Short answer. Pupil types it. Every line below is
+   (or SHORT:)  an accepted answer (case-insensitive).
+   CHECK:       Checkboxes, "select all that apply". Put * in front
+                of every correct option. Must pick exactly the
+                starred set to score. 2–8 text options, or 2–6
+                picture options (*IMG: name | alt text) that the
+                pupil taps to tick.
+   DROP:        Dropdown. FIRST answer line is correct; options are
+                shuffled. If the question contains ___ the dropdown
+                appears in the gap, inside the sentence.
+   PARA:        Paragraph answer. Lines below are the model answer
+                (one point per line). After submitting, the pupil
+                sees the model answer and marks themselves
+                "Got it" / "Not quite". No lines = not scored.
+   SCALE:       Linear scale. Next line:  1-5 | low label | high label
+                (labels optional, range 0–10). Add  ANSWER: 3  to
+                make it a scored question; without it, it's an
+                opinion question and isn't scored.
+   RATING:      Star rating (opinion, not scored). Optional next
+                line: number of stars, 3–10 (default 5).
+   ============================================================ */
+var QUIZ_TEXT =
+"TITLE: Plant cell: find the label\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is where photosynthesis takes place?\n" +
+"Label 3\n" +
+"Label 4\n" +
+"Label 5\n" +
+"Label 7\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is the part filled with cell sap?\n" +
+"Label 5\n" +
+"Label 2\n" +
+"Label 4\n" +
+"Label 8\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is the part made of cellulose that strengthens the cell?\n" +
+"Label 1\n" +
+"Label 3\n" +
+"Label 6\n" +
+"Label 8\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is the part with the cell's genetic material (DNA) enclosed within it, arranged into chromosomes?\n" +
+"Label 2\n" +
+"Label 3\n" +
+"Label 6\n" +
+"Label 8\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is the part that controls what substances go in and out of the cell?\n" +
+"Label 4\n" +
+"Label 1\n" +
+"Label 7\n" +
+"Label 8\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is where aerobic respiration occurs?\n" +
+"Label 6\n" +
+"Label 3\n" +
+"Label 4\n" +
+"Label 5\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is where proteins are synthesised?\n" +
+"Label 7\n" +
+"Label 1\n" +
+"Label 2\n" +
+"Label 6\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is where most of the chemical reactions in the cell take place?\n" +
+"Label 8\n" +
+"Label 1\n" +
+"Label 2\n" +
+"Label 6\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is the part that absorbs light energy?\n" +
+"Label 3\n" +
+"Label 5\n" +
+"Label 7\n" +
+"Label 8\n" +
+"\n" +
+"IMG: plant-cell.svg | A tall palisade leaf cell with eight numbered labels, 1 to 8, each pointing at a different part of the cell.\n" +
+"Which label is the permanent vacuole?\n" +
+"Label 5\n" +
+"Label 1\n" +
+"Label 4\n" +
+"Label 6\n";
+
+/* Picture quizzes: IMG: lines name a picture. resolveImage() looks the
+   name up in IMAGES first (handy for embedded data: URIs, as in the
+   "Name that hardware" quiz), otherwise treats it as a file path/URL. */
+var IMAGES = {
+ "plant-cell.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSI1MCIgeT0iMTIiIHdpZHRoPSIyMDAiIGhlaWdodD0iMzc2IiByeD0iMjQiIGZpbGw9IiNjZmUzYjUiIHN0cm9rZT0iIzJmNmIyZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iNjIiIHk9IjI0IiB3aWR0aD0iMTc2IiBoZWlnaHQ9IjM1MiIgcng9IjE2IiBmaWxsPSIjZmJmYmYwIiBzdHJva2U9IiMyZjZiMmYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHJlY3QgeD0iNjciIHk9IjI5IiB3aWR0aD0iMTY2IiBoZWlnaHQ9IjM0MiIgcng9IjEyIiBmaWxsPSIjZWVmN2U0IiBzdHJva2U9IiMyZjJmMmYiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjEwMiIgeT0iOTgiIHdpZHRoPSI5NiIgaGVpZ2h0PSIyMjgiIHJ4PSIyMiIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjNmI4ZmI4IiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIyMTUuNSIgY3k9IjI5NC4wIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSI4MC41IiBjeT0iMjc2LjIiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjE5Mi4zIiBjeT0iMzMuMiIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iODMuNiIgY3k9IjMwNS42IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIxMzIuOSIgY3k9IjM1NS45IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMTEuMiIgY3k9IjMzMi4xIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSI3NS45IiBjeT0iMzUwLjQiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijg3LjUiIGN5PSIxMzQuMyIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iOTIuNiIgY3k9IjE0Ny40IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMjEuMSIgY3k9IjIzMi45IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMTQuNyIgY3k9IjQ1LjQiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIwNC40IiBjeT0iMTMwLjAiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIyMy4xIiBjeT0iMjc0LjciIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjczLjMiIGN5PSI5NC44IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSI4NC43IiBjeT0iMjY4LjIiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIxOC42IiBjeT0iMTA1LjIiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIyMC40IiBjeT0iMTQxLjgiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIxNC42IiBjeT0iMTc5LjQiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIyNi44IiBjeT0iMzI3LjYiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIxOC4wIiBjeT0iNTMuNCIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iNzguOCIgY3k9IjE0MC4wIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIxMTIuNiIgY3k9IjQ5LjIiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijk4LjYiIGN5PSI3OC44IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSI4My42IiBjeT0iMTIzLjkiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijc4LjAiIGN5PSIzNi43IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIxOTUuMiIgY3k9Ijc4LjAiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjE1OC43IiBjeT0iMzguOCIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iNzEuMSIgY3k9IjEzNy41IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSI5NC41IiBjeT0iMzU0LjUiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijk3LjMiIGN5PSIxMDQuMCIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMTcwLjAiIGN5PSI0Ni4xIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIxNzIuOSIgY3k9IjM0NS45IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMDIuNCIgY3k9IjE1NS41IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMDQuMSIgY3k9IjkwLjMiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIyOC43IiBjeT0iMTQ1LjUiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijk2LjUiIGN5PSIxOTAuOSIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMjI3LjEiIGN5PSI4OC42IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMTQuNiIgY3k9IjEzMi41IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSI4My4xIiBjeT0iMTA2LjEiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijg0LjciIGN5PSI2MC4zIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSI5My4wIiBjeT0iMTY3LjAiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIwNy41IiBjeT0iMjgwLjEiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjE2OC45IiBjeT0iMzY1LjMiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijk2LjUiIGN5PSIxODEuOCIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMjI3LjIiIGN5PSIxMjguMyIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMTEzLjMiIGN5PSI3My4wIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMTEuNSIgY3k9IjMzLjEiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjE3MC45IiBjeT0iMzcuNyIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMTk1LjMiIGN5PSI4OS42IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIxMjAuNyIgY3k9IjQzLjQiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9IjIwNC4xIiBjeT0iMTg4LjEiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijg3LjEiIGN5PSIyOTcuNyIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMjI3LjAiIGN5PSIyMjcuMCIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMTkyLjIiIGN5PSI1OC4wIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMDguMSIgY3k9IjIzNi4yIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIxNDAuNiIgY3k9IjM1MC4zIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMjguNCIgY3k9IjYwLjkiIHI9IjIuNCIgZmlsbD0iIzVhNGEzYSIvPjxjaXJjbGUgY3g9Ijk2LjUiIGN5PSIzMzMuNyIgcj0iMi40IiBmaWxsPSIjNWE0YTNhIi8+PGNpcmNsZSBjeD0iMTAzLjEiIGN5PSI3MS4xIiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48Y2lyY2xlIGN4PSIyMDIuNyIgY3k9IjI5MC40IiByPSIyLjQiIGZpbGw9IiM1YTRhM2EiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTUuNSwxMTguMCkgcm90YXRlKDc1KSI+PGVsbGlwc2Ugcng9IjkiIHJ5PSI1LjUiIGZpbGw9IiMzYzlhM2MiIHN0cm9rZT0iIzFmNWUxZiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48bGluZSB4MT0iLTUiIHkxPSIwIiB4Mj0iNSIgeTI9IjAiIHN0cm9rZT0iI2JmZTNhMCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIzLjQsMTkwLjQpIHJvdGF0ZSg1My44MzM4MzIyMDM5MDIyMDUpIj48ZWxsaXBzZSByeD0iOSIgcnk9IjUuNSIgZmlsbD0iIzNjOWEzYyIgc3Ryb2tlPSIjMWY1ZTFmIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSItNSIgeTE9IjAiIHgyPSI1IiB5Mj0iMCIgc3Ryb2tlPSIjYmZlM2EwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTAuMyw4Ny4xKSByb3RhdGUoNjguMTMzNjc1NDgzNjgxMikiPjxlbGxpcHNlIHJ4PSI5IiByeT0iNS41IiBmaWxsPSIjM2M5YTNjIiBzdHJva2U9IiMxZjVlMWYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9Ii01IiB5MT0iMCIgeDI9IjUiIHkyPSIwIiBzdHJva2U9IiNiZmUzYTAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MS43LDMzNi40KSByb3RhdGUoMjI4LjE0NTQwMzM1NzYzNjUyKSI+PGVsbGlwc2Ugcng9IjkiIHJ5PSI1LjUiIGZpbGw9IiMzYzlhM2MiIHN0cm9rZT0iIzFmNWUxZiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48bGluZSB4MT0iLTUiIHkxPSIwIiB4Mj0iNSIgeTI9IjAiIHN0cm9rZT0iI2JmZTNhMCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE4LjcsODEuNSkgcm90YXRlKDEwNS43NDE4NjEwMjg2MzQxMykiPjxlbGxpcHNlIHJ4PSI5IiByeT0iNS41IiBmaWxsPSIjM2M5YTNjIiBzdHJva2U9IiMxZjVlMWYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9Ii01IiB5MT0iMCIgeDI9IjUiIHkyPSIwIiBzdHJva2U9IiNiZmUzYTAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwNS4yLDUyLjMpIHJvdGF0ZSgxMDcuMTkwNDM4OTU5MzY1NzkpIj48ZWxsaXBzZSByeD0iOSIgcnk9IjUuNSIgZmlsbD0iIzNjOWEzYyIgc3Ryb2tlPSIjMWY1ZTFmIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSItNSIgeTE9IjAiIHgyPSI1IiB5Mj0iMCIgc3Ryb2tlPSIjYmZlM2EwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTcuNSwzMzYuNykgcm90YXRlKC0zNS4zNDgyNDA3MjY2ODUwOCkiPjxlbGxpcHNlIHJ4PSI5IiByeT0iNS41IiBmaWxsPSIjM2M5YTNjIiBzdHJva2U9IiMxZjVlMWYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9Ii01IiB5MT0iMCIgeDI9IjUiIHkyPSIwIiBzdHJva2U9IiNiZmUzYTAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc3LjcsMTcyLjUpIHJvdGF0ZSgxMi43OTQ0MzQyMDc1MzA0ODYpIj48ZWxsaXBzZSByeD0iOSIgcnk9IjUuNSIgZmlsbD0iIzNjOWEzYyIgc3Ryb2tlPSIjMWY1ZTFmIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSItNSIgeTE9IjAiIHgyPSI1IiB5Mj0iMCIgc3Ryb2tlPSIjYmZlM2EwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NC45LDI0MS4zKSByb3RhdGUoMjA4LjY4NTAyMzY4NjA5NzQpIj48ZWxsaXBzZSByeD0iOSIgcnk9IjUuNSIgZmlsbD0iIzNjOWEzYyIgc3Ryb2tlPSIjMWY1ZTFmIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSItNSIgeTE9IjAiIHgyPSI1IiB5Mj0iMCIgc3Ryb2tlPSIjYmZlM2EwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5OS4xLDM5LjUpIHJvdGF0ZSgyNDAuNzk2NTIwMjYwMTY3NjgpIj48ZWxsaXBzZSByeD0iOSIgcnk9IjUuNSIgZmlsbD0iIzNjOWEzYyIgc3Ryb2tlPSIjMWY1ZTFmIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSItNSIgeTE9IjAiIHgyPSI1IiB5Mj0iMCIgc3Ryb2tlPSIjYmZlM2EwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDcuNywzMTcuMSkgcm90YXRlKDU3LjI3Njk3NTYxODIxNjYyNSkiPjxlbGxpcHNlIHJ4PSI5IiByeT0iNS41IiBmaWxsPSIjM2M5YTNjIiBzdHJva2U9IiMxZjVlMWYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9Ii01IiB5MT0iMCIgeDI9IjUiIHkyPSIwIiBzdHJva2U9IiNiZmUzYTAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgzLjksMzMzLjgpIHJvdGF0ZSgxMjAuMDY0OTA0OTkwNzYyMjcpIj48ZWxsaXBzZSByeD0iOSIgcnk9IjUuNSIgZmlsbD0iIzNjOWEzYyIgc3Ryb2tlPSIjMWY1ZTFmIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSItNSIgeTE9IjAiIHgyPSI1IiB5Mj0iMCIgc3Ryb2tlPSIjYmZlM2EwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTQuNiwxNTkuMykgcm90YXRlKDIyNi41NDY3MDM0MjI0ODgxMikiPjxlbGxpcHNlIHJ4PSI5IiByeT0iNS41IiBmaWxsPSIjM2M5YTNjIiBzdHJva2U9IiMxZjVlMWYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9Ii01IiB5MT0iMCIgeDI9IjUiIHkyPSIwIiBzdHJva2U9IiNiZmUzYTAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc5LjgsNzUuMykgcm90YXRlKDIxMS40MTU4NzQ5MDEzMDgyKSI+PGVsbGlwc2Ugcng9IjkiIHJ5PSI1LjUiIGZpbGw9IiMzYzlhM2MiIHN0cm9rZT0iIzFmNWUxZiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48bGluZSB4MT0iLTUiIHkxPSIwIiB4Mj0iNSIgeTI9IjAiIHN0cm9rZT0iI2JmZTNhMCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTEuOCwyODAuNykgcm90YXRlKDEwOS43ODIzMTk3MjQ3MDA0NykiPjxlbGxpcHNlIHJ4PSI5IiByeT0iNS41IiBmaWxsPSIjM2M5YTNjIiBzdHJva2U9IiMxZjVlMWYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9Ii01IiB5MT0iMCIgeDI9IjUiIHkyPSIwIiBzdHJva2U9IiNiZmUzYTAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxNC45LDIxOC40KSByb3RhdGUoNzQuNjEwMjk4OTcxMjQ4MjYpIj48ZWxsaXBzZSByeD0iOSIgcnk9IjUuNSIgZmlsbD0iIzNjOWEzYyIgc3Ryb2tlPSIjMWY1ZTFmIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSItNSIgeTE9IjAiIHgyPSI1IiB5Mj0iMCIgc3Ryb2tlPSIjYmZlM2EwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTUuNSwyNTApIHJvdGF0ZSg5MCkiPjxlbGxpcHNlIHJ4PSIxMSIgcnk9IjUuNSIgZmlsbD0iI2Y0YTI2MSIgc3Ryb2tlPSIjYTA1MjJkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwb2x5bGluZSBwb2ludHM9Ii03LjcsLTMuMCAtNS4xLDMuMCAtMi42LC0zLjAgMC4wLDMuMCAyLjYsLTMuMCA1LjEsMy4wIDcuNywtMy4wIiBmaWxsPSJub25lIiBzdHJva2U9IiNhMDUyMmQiIHN0cm9rZS13aWR0aD0iMS4zIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg0LjUsMjAwKSByb3RhdGUoOTApIj48ZWxsaXBzZSByeD0iMTEiIHJ5PSI1LjUiIGZpbGw9IiNmNGEyNjEiIHN0cm9rZT0iI2EwNTIyZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cG9seWxpbmUgcG9pbnRzPSItNy43LC0zLjAgLTUuMSwzLjAgLTIuNiwtMy4wIDAuMCwzLjAgMi42LC0zLjAgNS4xLDMuMCA3LjcsLTMuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTA1MjJkIiBzdHJva2Utd2lkdGg9IjEuMyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTgsMzUwKSByb3RhdGUoMCkiPjxlbGxpcHNlIHJ4PSIxMSIgcnk9IjUuNSIgZmlsbD0iI2Y0YTI2MSIgc3Ryb2tlPSIjYTA1MjJkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwb2x5bGluZSBwb2ludHM9Ii03LjcsLTMuMCAtNS4xLDMuMCAtMi42LC0zLjAgMC4wLDMuMCAyLjYsLTMuMCA1LjEsMy4wIDcuNywtMy4wIiBmaWxsPSJub25lIiBzdHJva2U9IiNhMDUyMmQiIHN0cm9rZS13aWR0aD0iMS4zIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE3OCw4Mikgcm90YXRlKDIwKSI+PGVsbGlwc2Ugcng9IjExIiByeT0iNS41IiBmaWxsPSIjZjRhMjYxIiBzdHJva2U9IiNhMDUyMmQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBvbHlsaW5lIHBvaW50cz0iLTcuNywtMy4wIC01LjEsMy4wIC0yLjYsLTMuMCAwLjAsMy4wIDIuNiwtMy4wIDUuMSwzLjAgNy43LC0zLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2EwNTIyZCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48L2c+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjIiIHI9IjIxIiBmaWxsPSIjYzlhMGRjIiBzdHJva2U9IiM1YjJhODYiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iMTM1IiBjeT0iNTgiIHI9IjYiIGZpbGw9IiM3ZTU3YTgiLz48bGluZSB4MT0iMzMwIiB5MT0iMzAiIHgyPSIyMDAuMCIgeTI9IjE4LjAiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjMzMCIgeT0iMTMiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzNiIgcng9IjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMzYxIiB5PSIzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzExMSI+MTwvdGV4dD48bGluZSB4MT0iMzMwIiB5MT0iNzQiIHgyPSIxNTcuOCIgeTI9IjY2LjAiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjMzMCIgeT0iNTciIHdpZHRoPSI2MiIgaGVpZ2h0PSIzNiIgcng9IjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMzYxIiB5PSI4MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzExMSI+MjwvdGV4dD48bGluZSB4MT0iMzMwIiB5MT0iMTE4IiB4Mj0iMjE5LjUiIHkyPSIxMTguMCIgc3Ryb2tlPSIjNmIyZmEzIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iMzMwIiB5PSIxMDEiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzNiIgcng9IjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMzYxIiB5PSIxMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxMTEiPjM8L3RleHQ+PGxpbmUgeDE9IjMzMCIgeTE9IjE2MiIgeDI9IjIzMy4wIiB5Mj0iMTY1LjAiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjMzMCIgeT0iMTQ1IiB3aWR0aD0iNjIiIGhlaWdodD0iMzYiIHJ4PSI0IiBmaWxsPSIjZmZmIiBzdHJva2U9IiM2YjJmYTMiIHN0cm9rZS13aWR0aD0iMyIvPjx0ZXh0IHg9IjM2MSIgeT0iMTcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTExIj40PC90ZXh0PjxsaW5lIHgxPSIzMzAiIHkxPSIyMDYiIHgyPSIxNzYuMCIgeTI9IjIwNi4wIiBzdHJva2U9IiM2YjJmYTMiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIzMzAiIHk9IjE4OSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjM2IiByeD0iNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjNmIyZmEzIiBzdHJva2Utd2lkdGg9IjMiLz48dGV4dCB4PSIzNjEiIHk9IjIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzExMSI+NTwvdGV4dD48bGluZSB4MT0iMzMwIiB5MT0iMjUwIiB4Mj0iMjE5LjUiIHkyPSIyNTAuMCIgc3Ryb2tlPSIjNmIyZmEzIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iMzMwIiB5PSIyMzMiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzNiIgcng9IjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMzYxIiB5PSIyNTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxMTEiPjY8L3RleHQ+PGxpbmUgeDE9IjMzMCIgeTE9IjI5NCIgeDI9IjIxOC4xIiB5Mj0iMjk0LjAiIHN0cm9rZT0iIzZiMmZhMyIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjMzMCIgeT0iMjc3IiB3aWR0aD0iNjIiIGhlaWdodD0iMzYiIHJ4PSI0IiBmaWxsPSIjZmZmIiBzdHJva2U9IiM2YjJmYTMiIHN0cm9rZS13aWR0aD0iMyIvPjx0ZXh0IHg9IjM2MSIgeT0iMzAyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTExIj43PC90ZXh0PjxsaW5lIHgxPSIzMzAiIHkxPSIzMzgiIHgyPSIxOTYuMCIgeTI9IjM1Mi4wIiBzdHJva2U9IiM2YjJmYTMiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIzMzAiIHk9IjMyMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjM2IiByeD0iNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjNmIyZmEzIiBzdHJva2Utd2lkdGg9IjMiLz48dGV4dCB4PSIzNjEiIHk9IjM0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzExMSI+ODwvdGV4dD48L3N2Zz4="
+};
+function resolveImage(path){ return IMAGES[path] || path; }
+
+/* ============================================================
+   PARSER — implements the plain-text grammar from the spec.
+   Malformed questions are isolated (flagged, not dropped),
+   so one bad edit doesn't break the whole quiz. This same
+   parser is what the converter tool's preview should share,
+   per Architecture in the spec.
+   ============================================================ */
+function parseQuiz(text){
+  var lines = text.replace(/\r\n/g, "\n").split("\n");
+  var i = 0;
+  var title = null, videoUrl = null;
+  while (i < lines.length && lines[i].trim() !== "") {
+    var line = lines[i].trim();
+    var mTitle = line.match(/^TITLE:\s*(.+)$/i);
+    var mVideo = line.match(/^VIDEO:\s*(.+)$/i);
+    if (mTitle) title = mTitle[1].trim();
+    else if (mVideo) videoUrl = normalizeYouTubeUrl(mVideo[1].trim());
+    i++;
+  }
+  while (i < lines.length && lines[i].trim() === "") i++;
+
+  var blocks = [];
+  var current = [];
+  for (; i < lines.length; i++){
+    if (lines[i].trim() === ""){
+      if (current.length){ blocks.push(current); current = []; }
+    } else {
+      current.push(lines[i]);
+    }
+  }
+  if (current.length) blocks.push(current);
+
+  var questions = blocks.map(function(block, idx){
+    return parseQuestionBlock(block, idx);
+  });
+
+  return {
+    title: title || "Untitled quiz",
+    videoUrl: videoUrl || null,
+    questions: questions
+  };
+}
+
+/* Authors will naturally paste whatever URL YouTube gives them when they
+   hit Share (a normal watch/youtu.be link, sometimes with tracking params
+   tacked on) rather than hand-build an /embed/ URL. A raw watch URL can't
+   be framed (YouTube blocks it), so normalise anything recognisable down
+   to the video ID and rebuild a proper embed URL. Anything unrecognised
+   is passed through as-is rather than dropped, so a non-YouTube embed URL
+   still works. */
+function normalizeYouTubeUrl(url){
+  if (!url) return url;
+  var m = url.match(/[?&]v=([A-Za-z0-9_-]{6,})/) ||
+          url.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/) ||
+          url.match(/youtube\.com\/embed\/([A-Za-z0-9_-]{6,})/) ||
+          url.match(/youtube\.com\/shorts\/([A-Za-z0-9_-]{6,})/);
+  return m ? ("https://www.youtube.com/embed/" + m[1]) : url;
+}
+
+function parseImgLine(line){
+  var m = line.match(/^IMG:\s*(.+?)\s*\|\s*(.+)$/i);
+  if (!m) return null;
+  return { path: m[1].trim(), alt: m[2].trim() };
+}
+
+/* Question-line prefixes → question type. Anything not listed here
+   (e.g. "Note: ...") is left alone and read as a normal MC question. */
+var TYPE_PREFIXES = {
+  FILL:"fill", SHORT:"fill",
+  CHECK:"check", CHECKBOX:"check", CHECKBOXES:"check",
+  DROP:"drop", DROPDOWN:"drop",
+  PARA:"para", PARAGRAPH:"para",
+  SCALE:"scale", RATING:"rating"
+};
+
+function parseQuestionBlock(block, idx){
+  var lines = block.slice();
+  var questionImage = null, questionImageAlt = null;
+
+  if (lines.length && /^IMG:/i.test(lines[0].trim())){
+    var img = parseImgLine(lines[0].trim());
+    if (img){ questionImage = img.path; questionImageAlt = img.alt; lines = lines.slice(1); }
+  }
+
+  if (!lines.length){
+    return brokenQuestion(idx, "This question has no question text.");
+  }
+  if (questionImage && !questionImageAlt){
+    return brokenQuestion(idx, "Question " + (idx+1) + " is missing alt text on its question image.");
+  }
+
+  var first = lines[0].trim();
+  var type = "mc", questionText = first;
+  var pm = first.match(/^([A-Za-z]+):\s*(.+)$/);
+  if (pm && TYPE_PREFIXES[pm[1].toUpperCase()]){
+    type = TYPE_PREFIXES[pm[1].toUpperCase()];
+    questionText = pm[2].trim();
+  }
+  var answerLines = lines.slice(1).map(function(l){ return l.trim(); }).filter(function(l){ return l !== ""; });
+  var quoted = "“" + questionText + "”";
+
+  var q = {
+    broken: false,
+    type: type,
+    questionText: questionText,
+    questionImage: questionImage,
+    questionImageAlt: questionImageAlt,
+    isImageQuestion: false,
+    isFillBlank: type === "fill",
+    scored: true,
+    answers: []
+  };
+
+  function textOptions(minN, maxN){
+    if (answerLines.some(function(l){ return /^IMG:/i.test(l); })) return quoted + " can’t use pictures as options for this question type.";
+    if (answerLines.length < minN || answerLines.length > maxN) return quoted + " has " + answerLines.length + " options — it needs " + minN + "–" + maxN + ".";
+    return null;
+  }
+
+  if (type === "fill"){
+    if (!answerLines.length) return brokenQuestion(idx, quoted + " has no accepted answers listed.", questionText);
+    var err = textOptions(1, 50); if (err) return brokenQuestion(idx, err, questionText);
+    q.answers = answerLines.map(function(t, i){ return { id: i, kind: "text", text: t, correct: true }; });
+    return q;
+  }
+
+  if (type === "check"){
+    var rawC = answerLines.map(function(t){ var star = t.charAt(0) === "*"; return { star: star, body: star ? t.slice(1).trim() : t }; });
+    var imgC = rawC.filter(function(r){ return /^IMG:/i.test(r.body); }).length;
+    if (imgC){
+      if (imgC !== rawC.length) return brokenQuestion(idx, quoted + " mixes picture and text options — not supported.", questionText);
+      if (rawC.length < 2 || rawC.length > 6) return brokenQuestion(idx, quoted + " has " + rawC.length + " picture options — it needs 2–6.", questionText);
+      q.answers = rawC.map(function(r, i){
+        var im = parseImgLine(r.body);
+        return im ? { id: i, kind: "image", image: im.path, alt: im.alt, correct: r.star } : null;
+      });
+      if (q.answers.some(function(a){ return !a; })) return brokenQuestion(idx, quoted + " is missing alt text on a picture option.", questionText);
+      q.isImageQuestion = true;
+    } else {
+      var errC = textOptions(2, 8); if (errC) return brokenQuestion(idx, errC, questionText);
+      q.answers = rawC.map(function(r, i){ return { id: i, kind: "text", text: r.body, correct: r.star }; });
+    }
+    if (!q.answers.some(function(a){ return a.correct; })){
+      return brokenQuestion(idx, quoted + " is a checkbox question but no option has a * to mark it correct.", questionText);
+    }
+    return q;
+  }
+
+  if (type === "drop"){
+    var errD = textOptions(2, 12); if (errD) return brokenQuestion(idx, errD, questionText);
+    q.answers = answerLines.map(function(t, i){ return { id: i, kind: "text", text: t, correct: i === 0 }; });
+    q.inlineBlank = questionText.indexOf("___") >= 0;
+    return q;
+  }
+
+  if (type === "para"){
+    q.modelAnswer = answerLines;
+    q.scored = answerLines.length > 0;
+    return q;
+  }
+
+  if (type === "scale"){
+    q.min = 1; q.max = 5; q.lowLabel = ""; q.highLabel = ""; q.answer = null;
+    for (var s = 0; s < answerLines.length; s++){
+      var l = answerLines[s];
+      var am = l.match(/^ANSWER:\s*(\d+)$/i);
+      var rm = l.match(/^(\d+)\s*(?:-|–|to)\s*(\d+)\s*(?:\|\s*([^|]*?)\s*)?(?:\|\s*(.*?)\s*)?$/i);
+      if (am) q.answer = parseInt(am[1], 10);
+      else if (rm){
+        q.min = parseInt(rm[1], 10); q.max = parseInt(rm[2], 10);
+        q.lowLabel = rm[3] || ""; q.highLabel = rm[4] || "";
+      }
+      else return brokenQuestion(idx, quoted + " has a line the scale doesn’t understand: “" + l + "”. Use e.g. 1-5 | Low | High, and optionally ANSWER: 3.", questionText);
+    }
+    if (q.min < 0 || q.max > 10 || q.max <= q.min) return brokenQuestion(idx, quoted + " needs a scale range between 0 and 10, e.g. 1-5.", questionText);
+    if (q.answer !== null && (q.answer < q.min || q.answer > q.max)) return brokenQuestion(idx, quoted + " has an ANSWER outside its scale.", questionText);
+    q.scored = q.answer !== null;
+    return q;
+  }
+
+  if (type === "rating"){
+    q.max = 5; q.scored = false;
+    if (answerLines.length){
+      var n = parseInt(answerLines[0], 10);
+      if (isNaN(n) || n < 3 || n > 10) return brokenQuestion(idx, quoted + " should give a number of stars from 3 to 10 (or leave it out for 5).", questionText);
+      q.max = n;
+    }
+    return q;
+  }
+
+  // ---- multiple choice (text or pictures) ----
+  if (!answerLines.length){
+    return brokenQuestion(idx, quoted + " has no answers listed.", questionText);
+  }
+  var answers = answerLines.map(function(trimmed, i){
+    var img = /^IMG:/i.test(trimmed) ? parseImgLine(trimmed) : null;
+    if (img) return { id: i, kind: "image", image: img.path, alt: img.alt, correct: i === 0 };
+    return { id: i, kind: "text", text: trimmed, correct: i === 0 };
+  });
+  var imageAnswerCount = answers.filter(function(a){ return a.kind === "image"; }).length;
+  var isImageQuestion = imageAnswerCount > 0;
+
+  if (isImageQuestion && imageAnswerCount !== answers.length){
+    return brokenQuestion(idx, quoted + " mixes image and text answers on the same option list — not supported.", questionText);
+  }
+  if (isImageQuestion && (answers.length < 2 || answers.length > 4)){
+    return brokenQuestion(idx, quoted + " has " + answers.length + " image answers — image questions need 2–4.", questionText);
+  }
+  if (!isImageQuestion && (answers.length < 2 || answers.length > 7)){
+    return brokenQuestion(idx, quoted + " has " + answers.length + " answers — text questions need 2–7.", questionText);
+  }
+  if (isImageQuestion && answers.some(function(a){ return !a.alt; })){
+    return brokenQuestion(idx, quoted + " is missing alt text on an image answer.", questionText);
+  }
+  q.isImageQuestion = isImageQuestion;
+  q.answers = answers;
+  return q;
+}
+function brokenQuestion(idx, message, questionText){
+  return { broken: true, error: message, questionText: questionText || ("Question " + (idx+1)) };
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+var QUIZ_ID = "plant-cell-labels"; // used for progress storage + logging; matches this quiz's file name
+var quiz = parseQuiz(QUIZ_TEXT);
+
+var state = {
+  screen: "title",            // title | question | results
+  resumeAvailable: false,
+  order: [],                  // per-question shuffled answer arrays
+  answered: {},                // qIndex -> {id,correct} MC/image/dropdown, {text,correct} short, {ids,correct} checkbox, {text,correct,selfMark} paragraph, {value,correct} scale/rating
+  fillDraft: {},               // qIndex -> unsubmitted typed text / dropdown pick (survives theme/fontsize re-renders)
+  checkDraft: {},              // qIndex -> ticked-but-not-yet-checked option ids
+  currentIndex: 0,
+  navPage: 0,
+  theme: localStorage.getItem("mcq_theme") || "light",
+  layout: localStorage.getItem("mcq_layout") || "side",
+  fontSize: localStorage.getItem("mcq_fontsize") || "normal",
+  consent: localStorage.getItem("mcq_consent") === "1",
+  videoOpen: false,
+  zoom: null                  // {src, alt, stage, scale, tx, ty}
+};
+
+var PROGRESS_KEY = "mcq_progress_" + QUIZ_ID;
+
+function shuffledIds(answers){
+  var ids = answers.map(function(a){ return a.id; });
+  for (var i = ids.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+  }
+  return ids;
+}
+
+function newAttempt(){
+  state.order = quiz.questions.map(function(q){
+    if (q.broken) return [];
+    // True/False questions always show True first, then False (shuffling
+    // two options like these just looks odd).
+    var tf = q.answers.length === 2 && q.answers.every(function(a){ return a.kind === "text" && /^(true|false)$/i.test(a.text.trim()); });
+    if (tf) return q.answers.slice().sort(function(a, b){ return /^true$/i.test(a.text.trim()) ? -1 : 1; }).map(function(a){ return a.id; });
+    // "Label 1"…"Label 8" options stay in number order, to match the diagram.
+    var numbered = q.answers.every(function(a){ return a.kind === "text" && /^Label \d+$/.test(a.text.trim()); });
+    if (numbered) return q.answers.map(function(a){ return a.id; }).sort(function(x, y){
+      var tx = q.answers.filter(function(a){ return a.id === x; })[0].text, ty = q.answers.filter(function(a){ return a.id === y; })[0].text;
+      return parseInt(tx.replace(/\D/g, ""), 10) - parseInt(ty.replace(/\D/g, ""), 10);
+    });
+    return shuffledIds(q.answers);
+  });
+  state.answered = {};
+  state.fillDraft = {};
+  state.checkDraft = {};
+  state.currentIndex = 0;
+  state.navPage = 0;
+  saveProgress();
+  logAttempt("started");
+}
+
+function saveProgress(){
+  try {
+    sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      order: state.order, answered: state.answered, currentIndex: state.currentIndex
+    }));
+  } catch(e){}
+}
+function loadProgress(){
+  try {
+    var raw = sessionStorage.getItem(PROGRESS_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e){ return null; }
+}
+function clearProgress(){
+  try { sessionStorage.removeItem(PROGRESS_KEY); } catch(e){}
+}
+
+/* Usage logging. Gated by consent, per spec. Posts to the Cloudflare
+   Worker (which tags a country code and forwards to Supabase) on both
+   quiz start and finish, sharing one attempt_id between the two rows.
+   Fire-and-forget: a failed or slow request never blocks or breaks the
+   quiz for the pupil. */
+var LOG_ENDPOINT = "https://mcq-logger.andrewspero.workers.dev";
+var attemptId = null;
+
+function getVisitorId(){
+  try {
+    var id = localStorage.getItem("mcq_visitor_id");
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : (String(Date.now()) + Math.random().toString(16).slice(2)));
+      localStorage.setItem("mcq_visitor_id", id);
+    }
+    return id;
+  } catch(e){ return null; }
+}
+
+function logAttempt(status){
+  if (!state.consent) return;
+  if (status === "started") attemptId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  var visitorId = getVisitorId();
+  if (!attemptId || !visitorId) return;
+  var scoreInfo = status === "completed" ? computeScore() : null;
+  var payload = {
+    attempt_id: attemptId, visitor_id: visitorId, quiz_id: QUIZ_ID, quiz_title: quiz.title, status: status,
+    score: scoreInfo ? scoreInfo.correct : null, total_questions: quiz.questions.length
+  };
+  try {
+    fetch(LOG_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(function(){ /* silent - logging must never break the quiz for the pupil */ });
+  } catch(e){ /* silent, same reason */ }
+}
+
+function computeScore(){
+  var correct = 0, total = 0;
+  quiz.questions.forEach(function(q, idx){
+    if (q.broken || !q.scored) return; // opinion questions (rating, unscored scale/paragraph) don't count
+    total++;
+    var a = state.answered[idx];
+    if (a && a.correct) correct++;
+  });
+  return { correct: correct, total: total };
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+/* #app is built ONCE, as a fixed three-slot skeleton, rather than having
+   its whole innerHTML replaced on every render(). This matters only for
+   #videoSlot: see the big comment above ensureVideoHost() below for why —
+   in short, an iframe reloads on ANY DOM move in Chromium (confirmed by
+   direct testing), even a "safe"-looking one, so the video slot must be
+   created once and never moved, appended-to-elsewhere, or rebuilt again.
+   #headerSlot and #bodySlot hold no iframes, so they're simply
+   re-rendered via innerHTML every time, same as the old single-slot
+   approach — no persistence concerns there. */
+var app = document.getElementById("app");
+app.innerHTML = '<div id="headerSlot"></div><div id="videoSlot" style="display:none;"></div><div id="bodySlot"></div>';
+var headerSlot = document.getElementById("headerSlot");
+var videoSlot = document.getElementById("videoSlot");
+var bodySlot = document.getElementById("bodySlot");
+
+function render(){
+  document.body.setAttribute("data-theme", state.theme);
+  document.body.setAttribute("data-fontsize", state.fontSize);
+  headerSlot.innerHTML = (state.screen === "question") ? renderQuestionHeader() : renderHeader(true);
+  var bodyHtml = "";
+  if (state.screen === "title") bodyHtml = renderTitleScreen();
+  else if (state.screen === "question") bodyHtml = renderQuestionScreen();
+  else if (state.screen === "results") bodyHtml = renderResultsScreen();
+  bodySlot.innerHTML = bodyHtml;
+  var existingZoom = app.querySelector(".zoom-overlay");
+  if (existingZoom) existingZoom.remove();
+  if (state.zoom) app.insertAdjacentHTML("beforeend", renderZoomOverlay());
+  syncVideoHost();
+  syncCompletionBadge();
+  bindZoomDrag();
+  postHeight();
+}
+
+function themeIconSvg(){
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path></svg>';
+}
+function fontIconHtml(){
+  return '<span style="font-size:10px;">A</span><span style="font-size:15px;margin-left:1px;">A</span>';
+}
+function chevronSvg(open){
+  return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + (open?180:0) + 'deg);transition:transform .2s;"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+}
+
+function renderHeader(showControls){
+  var themeName = { light:"Light", dark:"Dark", accessible:"Accessibility", ocean:"Ocean", forest:"Forest", plum:"Plum" }[state.theme];
+  return (
+    '<div class="hdr">' +
+      '<div class="hdr-row1" style="display:flex;justify-content:space-between;align-items:center;flex:1;gap:8px;">' +
+        '<span class="hdr-title mono">' + escapeHtml(quiz.title) + '</span>' +
+        (showControls ? (
+        '<div class="hdr-controls">' +
+          '<button class="icon-btn" data-action="toggle-fontsize" aria-label="Change text size (currently ' + state.fontSize + ')">' + fontIconHtml() + '</button>' +
+          '<button class="icon-btn" data-action="toggle-theme" aria-label="Change colour theme (currently ' + themeName + ')">' + themeIconSvg() + '</button>' +
+        '</div>') : '') +
+      '</div>' +
+    '</div>'
+  );
+}
+function renderQuestionHeader(){
+  var idx = state.currentIndex;
+  var total = quiz.questions.length;
+  return (
+    '<div class="hdr">' +
+      '<div class="hdr-row1" style="display:flex;justify-content:space-between;align-items:center;flex:1;gap:8px;">' +
+        '<span class="hdr-title mono">' + escapeHtml(quiz.title) + '</span>' +
+        '<div class="hdr-controls">' +
+          '<span class="qbadge mono">Q' + (idx+1) + ' of ' + total + '</span>' +
+          '<button class="icon-btn" data-action="toggle-fontsize" aria-label="Change text size">' + fontIconHtml() + '</button>' +
+          '<button class="icon-btn" data-action="toggle-theme" aria-label="Change colour theme">' + themeIconSvg() + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* ---- video: why it kept resetting, and what actually fixes it ----
+   renderVideoBlock() used to return the video markup as a string, baked
+   straight into the big innerHTML rebuild on every render() call. That
+   destroyed and recreated the <iframe> on every interaction, which
+   resets YouTube playback to 0:00 even though nothing about the video
+   changed.
+
+   Attempt 2: keep ONE real iframe DOM node alive in a module-level
+   variable and move it into a placeholder anchor via appendChild after
+   each render. A test confirming the SAME node survived every render
+   passed, but the video still reset in real use.
+
+   Attempt 3: suspected the problem was app.innerHTML briefly
+   disconnecting that node before the later appendChild reconnected it,
+   so tried "parking" the host in a permanent element first (so it's
+   supposedly never disconnected), moving it there and back via
+   appendChild each render.
+
+   Neither attempt actually works, and direct testing shows why: in
+   Chromium, moving an iframe to a different parent via appendChild
+   reloads it — every time, unconditionally — even when both the old and
+   new parents are already connected to the document and stay connected
+   the whole time. There is no "safe" way to reparent a live iframe via
+   ordinary DOM moves; the move itself is what triggers the reload, not
+   disconnection.
+
+   The only fix that actually works: never move the iframe AT ALL, ever,
+   after its first insertion. #videoSlot (created once, in the #app
+   skeleton above) is a permanent fixed slot that always sits in the
+   same place in the page — right after the header, before the body
+   content — on every screen. ensureVideoHost() creates the host div
+   (with its iframe) exactly once and appends it into #videoSlot exactly
+   once, guarded so it can never run a second time. syncVideoHost() then
+   only ever toggles #videoSlot's visibility and updates the toggle
+   button / collapse state in place — plain attribute and style changes,
+   never a DOM move — so the iframe's browsing context, and playback,
+   are left completely alone. */
+var videoHostEl = null;
+function ensureVideoHost(){
+  if (videoHostEl || !quiz.videoUrl) return videoHostEl;
+  videoHostEl = document.createElement("div");
+  videoHostEl.className = "video-host";
+  videoHostEl.innerHTML =
+    '<button class="video-toggle mono" data-action="toggle-video" id="videoToggleBtn"></button>' +
+    '<div class="video-wrap video-collapsible" id="videoCollapseWrap">' +
+      '<div class="video-frame"><iframe src="' + quiz.videoUrl + '?cc_load_policy=1" title="Quiz companion video" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
+    '</div>';
+  videoSlot.appendChild(videoHostEl); // the ONE and ONLY time this node is ever inserted anywhere
+  return videoHostEl;
+}
+function syncVideoHost(){
+  if (!quiz.videoUrl || state.screen !== "question"){
+    videoSlot.style.display = "none";
+    return;
+  }
+  var host = ensureVideoHost();
+  videoSlot.style.display = "block";
+  var open = state.videoOpen;
+  host.querySelector("#videoToggleBtn").innerHTML = chevronSvg(open) + (open ? "Hide video" : "Watch video");
+  var wrap = host.querySelector("#videoCollapseWrap");
+  wrap.classList.toggle("collapsed", !open);
+  wrap.style.maxHeight = window.innerWidth <= 480 ? (open ? "210px" : "0px") : "400px";
+}
+
+/* ---- perfect-score badge ----
+   Drawn onto a hidden <canvas> and copied into a real <img> via
+   toDataURL(), rather than built as SVG/HTML — a plain <img> is what gets
+   the browser's native "Copy image" / "Save image as" context-menu entries
+   (and long-press-save on phones) for free, which is the actual point:
+   Andy wants pupils to be able to easily lift this out of the quiz and
+   paste it elsewhere. Regenerated on every render() call (cheap — it's
+   only ever present at all on the results screen with a 100% score), so
+   no persistence trickery is needed here the way the video iframe needed. */
+function syncCompletionBadge(){
+  var canvas = document.getElementById("badgeCanvas");
+  var img = document.getElementById("badgeImg");
+  if (!canvas || !img) return; // not on the results screen, or not 100%
+  drawCompletionBadge(canvas, quiz.title, state.perfectDate || new Date().toISOString());
+  img.src = canvas.toDataURL("image/png");
+}
+
+function drawCompletionBadge(canvas, title, isoDate){
+  var W = 640, H = 420, DPR = 2; // draw at 2x for a crisp saved/pasted image
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H); // transparent background — pastes cleanly onto anything
+
+  var cx = W / 2, cy = 148, r = 96;
+
+  function ribbonTail(sign){
+    // Tails peek out just below the title banner (by1=350) rather than
+    // running all the way down to where the "PERFECT SCORE" caption sits
+    // (by1+24=374) — otherwise the gold tail tips visually collide with
+    // that letter-spaced caption text and make it hard to read.
+    var tailBottom = cy + r + 112; // ~356, a few px clear of by1 (350)
+    ctx.beginPath();
+    ctx.moveTo(cx + sign * 14, cy + r - 22);
+    ctx.lineTo(cx + sign * 62, tailBottom);
+    ctx.lineTo(cx + sign * 34, tailBottom);
+    ctx.lineTo(cx + sign * 2, cy + r - 4);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(cx, cy, cx + sign * 62, tailBottom);
+    g.addColorStop(0, "#E4AE33");
+    g.addColorStop(1, "#A9750E");
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+  ribbonTail(-1);
+  ribbonTail(1);
+
+  // medal disc
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  var mg = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+  mg.addColorStop(0, "#FFF7DE");
+  mg.addColorStop(0.45, "#FFD966");
+  mg.addColorStop(0.8, "#E3AC1C");
+  mg.addColorStop(1, "#B9860E");
+  ctx.fillStyle = mg;
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#8A6407";
+  ctx.stroke();
+
+  // inner bevel ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 12, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.stroke();
+
+  drawStar(ctx, cx, cy - 44, 8, 20, 5, "#FFFDF2", "#9C6F08");
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "700 21px 'Space Mono', monospace";
+  ctx.fillStyle = "#5C3F04";
+  ctx.fillText("GCSECS.COM", cx, cy + 4);
+  ctx.font = "700 26px 'Space Mono', monospace";
+  ctx.fillStyle = "#6B4A05";
+  ctx.fillText("100%", cx, cy + 40);
+
+  // ribbon banner (hexagon: rectangle with pointed notched ends)
+  var bx0 = 56, bx1 = W - 56, by0 = 284, by1 = 350, notch = 22, bmid = (by0 + by1) / 2;
+  ctx.beginPath();
+  ctx.moveTo(bx0 + notch, by0);
+  ctx.lineTo(bx1 - notch, by0);
+  ctx.lineTo(bx1, bmid);
+  ctx.lineTo(bx1 - notch, by1);
+  ctx.lineTo(bx0 + notch, by1);
+  ctx.lineTo(bx0, bmid);
+  ctx.closePath();
+  var bg = ctx.createLinearGradient(0, by0, 0, by1);
+  bg.addColorStop(0, "#F3C346");
+  bg.addColorStop(1, "#C9971C");
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#8A6407";
+  ctx.stroke();
+
+  // quiz title, shrunk to fit the banner on one line
+  var maxTextWidth = (bx1 - notch) - (bx0 + notch) - 28;
+  var size = 25;
+  var font;
+  do {
+    font = "700 " + size + "px 'Space Mono', monospace";
+    ctx.font = font;
+    size -= 1;
+  } while (ctx.measureText(title).width > maxTextWidth && size > 12);
+  ctx.fillStyle = "#3E2A00";
+  ctx.fillText(title, cx, bmid + 1);
+
+  ctx.font = "600 12px 'Space Mono', monospace";
+  ctx.fillStyle = "#8A6407";
+  ctx.fillText("P E R F E C T   S C O R E", cx, by1 + 24);
+
+  // The date the 100% was earned, so pupils can collect a dated badge
+  // every time they get full marks.
+  if (isoDate){
+    ctx.font = "700 20px 'Space Mono', monospace";
+    ctx.fillStyle = "#6B4A05";
+    ctx.fillText(formatBadgeDate(isoDate), cx, by1 + 52);
+  }
+}
+function formatBadgeDate(iso){
+  var d = new Date(iso);
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+}
+function shortBadgeDate(iso){
+  var d = new Date(iso);
+  return d.getDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()] + " " + d.getFullYear();
+}
+function isoDay(iso){
+  var d = new Date(iso);
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+
+/* ---- badge Download / Copy buttons ----
+   Copy needs the browser's clipboard permission. Inside an iframe on
+   another site that can be blocked (the iframe needs
+   allow="clipboard-write"), so if copying fails the pupil is told how to
+   copy it by hand instead (right-click / long-press the badge). */
+function badgeMsg(text){
+  var m = document.getElementById("badgeMsg");
+  if (!m) return;
+  m.textContent = text;
+  clearTimeout(badgeMsg.t);
+  badgeMsg.t = setTimeout(function(){ if (m.isConnected) m.textContent = ""; }, 5000);
+}
+function badgeFileName(iso){
+  return "gcsecs-" + (QUIZ_ID || "quiz") + "-100-" + isoDay(iso || state.perfectDate || new Date().toISOString()) + ".png";
+}
+function downloadBadge(iso){
+  var canvas;
+  if (iso){ canvas = document.createElement("canvas"); drawCompletionBadge(canvas, quiz.title, iso); }
+  else canvas = document.getElementById("badgeCanvas");
+  if (!canvas) return;
+  var a = document.createElement("a");
+  a.download = badgeFileName(iso);
+  a.href = canvas.toDataURL("image/png");
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  badgeMsg(iso ? "Badge for " + formatBadgeDate(iso) + " downloaded" : "Badge downloaded");
+}
+function copyFallbackMsg(){
+  var touch = window.matchMedia && window.matchMedia("(hover:none)").matches;
+  badgeMsg(touch ? "Couldn’t copy here. Press and hold the badge, then choose Copy." : "Couldn’t copy here. Right-click the badge and choose Copy image.");
+}
+function copyBadge(){
+  var canvas = document.getElementById("badgeCanvas");
+  if (!canvas) return;
+  if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)){ copyFallbackMsg(); return; }
+  // The ClipboardItem is created straight away (inside the click) with a
+  // Promise for the picture: Safari only allows clipboard writes that start
+  // synchronously in the tap/click itself.
+  var blobPromise = new Promise(function(resolve, reject){
+    canvas.toBlob(function(b){ b ? resolve(b) : reject(new Error("no image")); }, "image/png");
+  });
+  try {
+    navigator.clipboard.write([ new ClipboardItem({ "image/png": blobPromise }) ])
+      .then(function(){ badgeMsg("Copied! Paste it anywhere with Ctrl+V (⌘V on a Mac)"); })
+      .catch(copyFallbackMsg);
+  } catch(e){ copyFallbackMsg(); }
+}
+
+function drawStar(ctx, cx, cy, innerR, outerR, points, fill, stroke){
+  ctx.save();
+  ctx.beginPath();
+  for (var i = 0; i < points * 2; i++){
+    var rr = i % 2 === 0 ? outerR : innerR;
+    var a = (Math.PI / points) * i - Math.PI / 2;
+    var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderTitleScreen(){
+  var resume = loadProgress();
+  var answeredCount = resume ? Object.keys(resume.answered || {}).length : 0;
+  var isResume = !!resume && answeredCount > 0 && answeredCount < quiz.questions.length;
+
+  var body;
+  if (isResume){
+    body =
+      '<h1 class="qtitle">' + escapeHtml(quiz.title) + '</h1>' +
+      '<span class="progress-badge mono">In progress · question ' + (answeredCount+1) + ' of ' + quiz.questions.length + '</span>' +
+      '<button class="btn-primary" data-action="continue-quiz">Continue quiz</button>' +
+      '<button class="btn-secondary" data-action="restart-quiz">Restart from question 1</button>';
+  } else {
+    body =
+      '<h1 class="qtitle">' + escapeHtml(quiz.title) + '</h1>' +
+      '<p class="sub">' + quiz.questions.length + ' questions · ' + (quiz.questions.every(function(q){ return q.broken || q.type === "mc"; }) ? 'multiple choice' : 'mixed question types') + '</p>' +
+      '<button class="btn-primary" data-action="start-quiz">Start quiz</button>';
+  }
+
+  return (
+    '<div class="title-wrap">' + body + '</div>' +
+    '<div class="consent-row">' +
+      '<input type="checkbox" id="consentBox" ' + (state.consent ? "checked" : "") + ' data-action="toggle-consent">' +
+      '<label for="consentBox">Help improve gcsecs.com — share anonymous usage stats (no personal data, no cookies used for ads)</label>' +
+    '</div>' +
+    '<p class="footer-hint">' + (isResume ? 'Restarting will reshuffle the answers and clear your progress' : 'Retry as many times as you like — aim for 100%') + '</p>'
+  );
+}
+
+function totalAnsweredCount(){ return Object.keys(state.answered).length; }
+
+function renderQuestionScreen(){
+  var idx = state.currentIndex;
+  var q = quiz.questions[idx];
+
+  if (q.broken){
+    return '<div class="broken-q-note">This question couldn’t be shown: ' + escapeHtml(q.error) + '<br>Skipping to the next one.</div>' +
+      renderNav();
+  }
+
+  var order = state.order[idx];
+  var answeredEntry = state.answered[idx];
+  var isAnswered = !!answeredEntry;
+
+  var qImageHtml = "";
+  if (q.questionImage){
+    qImageHtml = '<div class="q-image-wrap" data-action="zoom-open" data-src="' + resolveImage(q.questionImage) + '" data-alt="' + escapeHtml(q.questionImageAlt) + '" tabindex="0" role="button" aria-label="Enlarge picture">' +
+      '<img src="' + resolveImage(q.questionImage) + '" alt="' + escapeHtml(q.questionImageAlt) + '">' +
+      '<span class="zoom-hint" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg><span class="t-mouse">Click to enlarge</span><span class="t-touch">Tap to enlarge</span></span></div>';
+  }
+
+  var answersHtml = renderAnswerArea(q, idx, order, answeredEntry);
+  var isLast = idx === quiz.questions.length - 1;
+  var finishHtml = "";
+  if (isAnswered && isLast){
+    finishHtml = '<div class="finish-row"><button class="btn-primary" style="margin-top:0;" data-action="finish-quiz">Click to finish</button></div>';
+  }
+
+  /* Questions with a main picture get the switchable picture/answers
+     layout (see LAYOUTS); everything else renders exactly as before. */
+  var mainHtml;
+  if (q.questionImage){
+    var L = currentLayout();
+    var li = LAYOUTS.map(function(x){ return x.id; }).indexOf(L.id);
+    mainHtml =
+      '<div class="layout-bar"><button class="layout-btn" data-action="cycle-layout" aria-label="Change layout. Current layout: ' + L.name + '. ' + (li+1) + ' of ' + LAYOUTS.length + '">' +
+        layoutIconSvg(L.id) + '<span>Layout: ' + L.name + '</span><span class="layout-count mono">' + (li+1) + '/' + LAYOUTS.length + '</span>' +
+      '</button></div>' +
+      renderQuestionText(q, idx, order, answeredEntry) +
+      '<div class="pic-layout layout-' + L.id + '">' +
+        '<div class="pic-col">' + qImageHtml + '</div>' +
+        '<div class="ans-col">' + answersHtml + '</div>' +
+      '</div>';
+  } else {
+    mainHtml = renderQuestionText(q, idx, order, answeredEntry) + answersHtml;
+  }
+
+  return (
+    '<div class="qbody">' +
+      mainHtml +
+      finishHtml +
+      renderNav() +
+    '</div>' +
+    '<div class="restart-mid"><button data-action="restart-quiz">Restart quiz</button></div>' +
+    '<div style="height:20px;"></div>'
+  );
+}
+
+/* ---- picture layouts ----
+   Pupils cycle through these with the Layout button on any question that
+   has a main picture. The choice is remembered (localStorage, like theme
+   and text size) and shared with other quizzes on the same site. */
+var LAYOUTS = [
+  { id:"side",    name:"Side by side" },      // picture left, answers right (default)
+  { id:"right",   name:"Picture on right" },
+  { id:"top",     name:"Picture on top" },
+  { id:"big",     name:"Big picture" },        // full-width picture, answers in a 2x2 grid
+  { id:"small",   name:"Small picture" }       // thumbnail beside the answers
+];
+function currentLayout(){
+  for (var i = 0; i < LAYOUTS.length; i++) if (LAYOUTS[i].id === state.layout) return LAYOUTS[i];
+  return LAYOUTS[0];
+}
+function layoutIconSvg(id){
+  var r = {
+    side:  '<rect x="3" y="5" width="8" height="14" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/>',
+    right: '<rect x="13" y="5" width="8" height="14" rx="1.5"/><line x1="3" y1="7" x2="10" y2="7"/><line x1="3" y1="12" x2="10" y2="12"/><line x1="3" y1="17" x2="10" y2="17"/>',
+    top:   '<rect x="5" y="3" width="14" height="8" rx="1.5"/><line x1="5" y1="15" x2="19" y2="15"/><line x1="5" y1="19" x2="19" y2="19"/>',
+    big:   '<rect x="3" y="3" width="18" height="11" rx="1.5"/><line x1="3" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="21" y2="18"/>',
+    small: '<rect x="3" y="5" width="5" height="5" rx="1"/><line x1="11" y1="7" x2="21" y2="7"/><line x1="11" y1="12" x2="21" y2="12"/><line x1="11" y1="17" x2="21" y2="17"/>'
+  }[id];
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + r + '</svg>';
+}
+
+/* ---- per-type answer areas ----
+   Same rule as the MC buttons: nothing is ever disabled once answered,
+   so a pupil can jump back via the nav and change any answer. Drafts
+   (half-typed text, ticked-but-unchecked boxes, an unconfirmed dropdown
+   pick) live in state so a theme/text-size re-render never wipes them. */
+function dropSelectHtml(q, idx, order, entry, inline){
+  var draft = state.fillDraft[idx];
+  var cur = draft != null ? String(draft) : (entry ? String(entry.id) : "");
+  return '<select class="drop-select' + (inline ? ' inline' : '') + '" id="dropSelect" aria-label="Choose an answer">' +
+    '<option value=""' + (cur === "" ? " selected" : "") + '>Choose…</option>' +
+    order.map(function(id){
+      return '<option value="' + id + '"' + (cur === String(id) ? " selected" : "") + '>' + escapeHtml(q.answers[id].text) + '</option>';
+    }).join("") +
+  '</select>';
+}
+
+function renderQuestionText(q, idx, order, entry){
+  if (q.type === "drop" && q.inlineBlank){
+    var parts = q.questionText.split("___");
+    var html = escapeHtml(parts[0]) + dropSelectHtml(q, idx, order, entry, true) + escapeHtml(parts.slice(1).join("___"));
+    return '<h2 class="qtext">' + html + '</h2>';
+  }
+  return '<h2 class="qtext">' + escapeHtml(q.questionText) + '</h2>';
+}
+
+function starSvg(){
+  return '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 13.9 17.9 20.5 12 17.2 6.1 20.5 7.4 13.9 2.5 9.4 9.1 8.6"></polygon></svg>';
+}
+
+function renderAnswerArea(q, idx, order, entry){
+  var isAnswered = !!entry;
+
+  if (q.type === "fill"){
+    var draftText = state.fillDraft[idx] != null ? state.fillDraft[idx] : (isAnswered ? entry.text : "");
+    return '<div class="fill-row">' +
+        '<input type="text" class="fill-input" id="fillInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer" value="' + escapeHtml(draftText) + '">' +
+        '<button class="btn-primary fill-check-btn" data-action="submit-fill">Check</button>' +
+      '</div>';
+  }
+
+  if (q.type === "check"){
+    var picked = state.checkDraft[idx] || (isAnswered ? entry.ids : []);
+    if (q.isImageQuestion){
+      return '<p class="hint-line mono">Tap every picture that applies</p>' +
+        '<div class="img-answers" role="group" aria-label="Options">' + order.map(function(id, i){
+          var a = q.answers[id], on = picked.indexOf(id) >= 0;
+          return '<div class="img-ans img-check ' + (on ? "selected" : "") + '">' +
+              '<button style="all:unset;display:block;cursor:pointer;width:100%;" role="checkbox" aria-checked="' + on + '" data-action="toggle-check" data-id="' + id + '" aria-label="Picture ' + String.fromCharCode(65+i) + ': ' + escapeHtml(a.alt) + '">' +
+                '<span class="ans-badge check-box">' + (on ? checkSvg() : "") + '</span>' +
+                '<img src="' + resolveImage(a.image) + '" alt="">' +
+              '</button>' +
+              '<button class="img-zoom-btn" data-action="zoom-open" data-src="' + resolveImage(a.image) + '" data-alt="' + escapeHtml(a.alt) + '" aria-label="Enlarge this picture">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>' +
+              '</button>' +
+            '</div>';
+        }).join("") + '</div>' +
+        '<div class="submit-row"><button class="btn-primary" data-action="submit-check">Check</button></div>';
+    }
+    return '<p class="hint-line mono">Select all that apply</p>' +
+      '<div class="answers" role="group" aria-label="Options">' + order.map(function(id){
+        var on = picked.indexOf(id) >= 0;
+        return '<button class="ans-btn ' + (on ? "selected" : "") + '" role="checkbox" aria-checked="' + on + '" data-action="toggle-check" data-id="' + id + '">' +
+          '<span class="ans-badge check-box">' + (on ? checkSvg() : "") + '</span>' + escapeHtml(q.answers[id].text) +
+        '</button>';
+      }).join("") + '</div>' +
+      '<div class="submit-row"><button class="btn-primary" data-action="submit-check">Check</button></div>';
+  }
+
+  if (q.type === "drop"){
+    if (q.inlineBlank){
+      return '<div class="submit-row" style="margin-top:0;"><button class="btn-primary" data-action="submit-drop">Check</button></div>';
+    }
+    return '<div class="fill-row">' + dropSelectHtml(q, idx, order, entry, false) +
+      '<button class="btn-primary fill-check-btn" data-action="submit-drop">Check</button></div>';
+  }
+
+  if (q.type === "para"){
+    var paraText = state.fillDraft[idx] != null ? state.fillDraft[idx] : (isAnswered ? entry.text : "");
+    var html = '<textarea class="para-input" id="paraInput" rows="5" placeholder="Write your answer" aria-label="Your answer">' + escapeHtml(paraText) + '</textarea>' +
+      '<div class="submit-row"><button class="btn-primary" data-action="submit-para">' + (isAnswered ? "Submit again" : "Submit") + '</button></div>';
+    if (isAnswered){
+      if (q.scored){
+        html += '<div class="model-box"><span class="model-label mono">Model answer</span><ul>' +
+            q.modelAnswer.map(function(p){ return '<li>' + escapeHtml(p) + '</li>'; }).join("") +
+          '</ul></div>' +
+          '<p class="self-q">How did your answer compare?</p>' +
+          '<div class="self-row">' +
+            '<button class="self-btn yes ' + (entry.selfMark === 1 ? "selected" : "") + '" data-action="self-mark" data-val="1">' + checkSvg() + ' I got it</button>' +
+            '<button class="self-btn no ' + (entry.selfMark === 0 ? "selected" : "") + '" data-action="self-mark" data-val="0">' + xSvg() + ' Not quite</button>' +
+          '</div>';
+      } else {
+        html += '<p class="saved-note">Answer saved.</p>';
+      }
+    }
+    return html;
+  }
+
+  if (q.type === "scale"){
+    var btns = "";
+    for (var v = q.min; v <= q.max; v++){
+      var sel = isAnswered && entry.value === v;
+      btns += '<button class="scale-btn ' + (sel ? "selected" : "") + '" role="radio" aria-checked="' + sel + '" data-action="pick-value" data-val="' + v + '">' + v + '</button>';
+    }
+    return '<div class="scale-row" role="radiogroup" aria-label="Scale from ' + q.min + ' to ' + q.max + '">' + btns + '</div>' +
+      ((q.lowLabel || q.highLabel) ? '<div class="scale-labels"><span>' + escapeHtml(q.lowLabel) + '</span><span>' + escapeHtml(q.highLabel) + '</span></div>' : '');
+  }
+
+  if (q.type === "rating"){
+    var val = isAnswered ? entry.value : 0;
+    var stars = "";
+    for (var s = 1; s <= q.max; s++){
+      stars += '<button class="star-btn ' + (s <= val ? "on" : "") + '" role="radio" aria-checked="' + (s === val) + '" aria-label="' + s + ' star' + (s > 1 ? "s" : "") + '" data-action="pick-value" data-val="' + s + '">' + starSvg() + '</button>';
+    }
+    return '<div class="star-row" role="radiogroup" aria-label="Rating">' + stars + '</div>' +
+      '<p class="rating-caption mono">' + (val ? val + " / " + q.max : "Tap a star") + '</p>';
+  }
+
+  // ---- multiple choice ----
+  if (q.isImageQuestion){
+    return '<div class="img-answers">' + order.map(function(id, i){
+      var a = q.answers[id];
+      var letter = String.fromCharCode(65+i);
+      var selected = isAnswered && entry.id === id;
+      return (
+        '<div class="img-ans ' + (selected ? "selected" : "") + '">' +
+          '<button style="all:unset;display:block;cursor:pointer;width:100%;" data-action="select-answer" data-id="' + id + '" aria-label="Answer ' + letter + '">' +
+            '<span class="ans-badge">' + letter + '</span>' +
+            '<img src="' + resolveImage(a.image) + '" alt="' + escapeHtml(a.alt) + '">' +
+          '</button>' +
+          '<button class="img-zoom-btn" data-action="zoom-open" data-src="' + resolveImage(a.image) + '" data-alt="' + escapeHtml(a.alt) + '" aria-label="Enlarge this answer image">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>' +
+          '</button>' +
+        '</div>'
+      );
+    }).join("") + '</div>';
+  }
+  return '<div class="answers">' + order.map(function(id, i){
+    var a = q.answers[id];
+    var letter = String.fromCharCode(65+i);
+    var selected = isAnswered && entry.id === id;
+    return '<button class="ans-btn ' + (selected ? "selected" : "") + '" data-action="select-answer" data-id="' + id + '">' +
+        '<span class="ans-badge">' + letter + '</span>' + escapeHtml(a.text) +
+      '</button>';
+  }).join("") + '</div>';
+}
+
+function renderNav(){
+  var total = quiz.questions.length;
+  var current = state.currentIndex;
+
+  function btnClass(i){
+    if (i === current) return "current";
+    if (state.answered.hasOwnProperty(i)) return "answered";
+    return "locked";
+  }
+  function btnHtml(i){
+    var cls = btnClass(i);
+    var clickable = cls !== "locked";
+    return '<button class="nav-btn ' + cls + '" ' + (clickable ? 'data-action="goto-question" data-idx="' + i + '"' : 'disabled') + '>' + (i+1) + '</button>';
+  }
+
+  var label = '<p class="nav-label mono">Jump back to a previous question</p>';
+
+  // Mobile: always a single swipeable strip regardless of count (CSS forces this at <=480px)
+  var stripHtml = '<div class="nav-strip">' + Array.from({length: total}, function(_,i){ return btnHtml(i); }).join("") + '</div>';
+
+  if (total <= 20){
+    return '<div class="nav-section">' + label + '<div class="nav-row">' + Array.from({length: total}, function(_,i){ return btnHtml(i); }).join("") + '</div>' + stripHtml + '</div>';
+  }
+
+  // Desktop/tablet paged grid (v3: 44px fixed, gaps tighten on middle pages)
+  var perPage = 20;
+  var pageCount = Math.ceil(total / perPage);
+  var page = Math.min(state.navPage, pageCount - 1);
+  var pagesHtml = "";
+  for (var p = 0; p < pageCount; p++){
+    var start = p * perPage;
+    var end = Math.min(start + perPage, total);
+    var isMiddle = p > 0 && p < pageCount - 1;
+    var btns = "";
+    for (var i = start; i < end; i++) btns += btnHtml(i);
+    pagesHtml += '<div class="nav-grid-page ' + (isMiddle ? "tight" : "") + '">' + btns + '</div>';
+  }
+  var showPrev = page > 0, showNext = page < pageCount - 1;
+  return (
+    '<div class="nav-section">' + label +
+    '<div class="nav-grid-outer">' +
+      '<button class="nav-arrow" data-action="nav-page-prev" ' + (showPrev?"":"disabled") + ' aria-label="Show earlier questions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"></polyline></svg></button>' +
+      '<div class="nav-grid-viewport"><div class="nav-grid-track" style="transform:translateX(-' + (page*100) + '%);width:' + (pageCount*100) + '%;">' + pagesHtml + '</div></div>' +
+      '<button class="nav-arrow" data-action="nav-page-next" ' + (showNext?"":"disabled") + ' aria-label="Show later questions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg></button>' +
+    '</div>' +
+    stripHtml +
+    '</div>'
+  );
+}
+
+function renderResultsScreen(){
+  var score = computeScore();
+  var pct = score.total ? Math.round((score.correct / score.total) * 100) : 0;
+  var reviewCards = quiz.questions.map(function(q, idx){
+    return q.broken ? "" : reviewCard(q, idx);
+  }).join("");
+
+  // A canvas-drawn, downloadable/copyable "perfect score" badge — only
+  // when every (non-broken) question was answered correctly. The canvas
+  // itself is drawn (and turned into the <img>'s actual src) by
+  // syncCompletionBadge(), called from render() after this HTML is in the
+  // page — it can't be drawn inline here since canvas drawing needs a real
+  // DOM element to exist first. See drawCompletionBadge() for why it's a
+  // real <img>, not an SVG or styled DOM: browsers only offer "Copy image" /
+  // "Save image as" on an actual <img>.
+  var isPerfect = score.total > 0 && score.correct === score.total;
+  var badgeHtml = isPerfect
+    ? '<div class="badge-wrap"><canvas id="badgeCanvas" style="display:none;" aria-hidden="true"></canvas><img id="badgeImg" class="badge-img" alt="Perfect score badge — 100% on ' + escapeHtml(quiz.title) + '">' +
+        '<div class="badge-actions">' +
+          '<button class="badge-act" data-action="badge-download"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>Download</button>' +
+          '<button class="badge-act" data-action="badge-copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>' +
+        '</div>' +
+        '<p class="badge-date">Earned ' + escapeHtml(formatBadgeDate(state.perfectDate || new Date().toISOString())) + '</p>' +
+        '<p class="badge-msg" id="badgeMsg" role="status" aria-live="polite"></p>' +
+      '</div>'
+    : "";
+
+  // On a perfect score, the badge sits next to the score number rather than
+  // stacked above it (Andy's request, after seeing the first stacked
+  // version) — same row, wraps to stacked automatically on a screen too
+  // narrow to fit both side by side (see .badge-score-row).
+  var scoreBlock =
+    '<div class="score-block">' +
+      (score.total
+        ? '<div class="result-score">' + score.correct + '/' + score.total + '</div>' +
+          '<span style="font-size:18px;font-weight:600;">' + pct + '%</span>'
+        : '<div class="result-score"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>' +
+          '<span style="font-size:16px;font-weight:600;">Thanks — responses saved</span>') +
+    '</div>';
+  var topRow = badgeHtml
+    ? '<div class="badge-score-row">' + badgeHtml + scoreBlock + '</div>'
+    : scoreBlock;
+
+  // On a perfect score, the card's own "Try again" is redundant right next
+  // to the badge/marks (Andy's request) — the one below the review section
+  // stays either way, so restarting is still always reachable.
+  var cardTryAgainBtn = isPerfect
+    ? ""
+    : '<button class="btn-primary" data-action="restart-quiz">Try again</button>';
+
+  return (
+    '<div class="result-card">' +
+      '<span class="mono" style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mutedLabel);">Quiz complete</span>' +
+      topRow +
+      '<span style="font-size:14px;color:var(--secondary);">' + escapeHtml(quiz.title) + '</span>' +
+      cardTryAgainBtn +
+    '</div>' +
+    '<div class="review-header">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>Review your answers' +
+    '</div>' +
+    '<div class="review-list">' + reviewCards +
+      '<div style="display:flex;justify-content:center;"><button class="btn-primary" data-action="restart-quiz">Try again</button></div>' +
+    '</div>'
+  );
+}
+function findAnswerById(q, id){ return q.answers.filter(function(a){ return a.id === id; })[0]; }
+
+function reviewCard(q, idx){
+  var a = state.answered[idx];
+  var correct = !!(a && a.correct);
+  var chip = !q.scored
+    ? '<span class="chip neutral">Response</span>'
+    : '<span class="chip ' + (correct ? "correct" : "incorrect") + '">' + (correct ? checkSvg() + "Correct" : xSvg() + "Incorrect") + '</span>';
+  var top = '<div class="review-top"><span class="review-qtext">' + (idx+1) + '. ' + escapeHtml(q.questionText) + '</span>' + chip + '</div>';
+  var correctAns = q.answers.filter(function(x){ return x.correct; });
+  function line(yours, right){
+    return '<span class="review-answer">Your answer: ' + escapeHtml(yours) + (correct || !q.scored || right == null ? "" : " · Correct answer: " + escapeHtml(right)) + '</span>';
+  }
+  var body;
+
+  if (q.type === "fill"){
+    body = line(a ? a.text : "—", correctAns[0].text);
+  } else if (q.type === "check" && q.isImageQuestion){
+    var thumbs = function(list, colour){ return list.length ? list.map(function(x){ return '<img class="review-thumb"' + (colour ? ' style="border-color:' + colour + '"' : '') + ' src="' + resolveImage(x.image) + '" alt="' + escapeHtml(x.alt) + '">'; }).join("") : '<span>—</span>'; };
+    var yoursI = a ? q.answers.filter(function(x){ return a.ids.indexOf(x.id) >= 0; }) : [];
+    body = '<div class="review-thumbs" style="flex-direction:column;gap:10px;">' +
+      '<div class="review-thumb-col"><span' + (correct ? '' : ' style="color:var(--incorrectText)"') + '>Your answer</span><div style="display:flex;gap:8px;flex-wrap:wrap;">' + thumbs(yoursI, correct ? "" : "var(--incorrectText)") + '</div></div>' +
+      (correct ? '' : '<div class="review-thumb-col"><span style="color:var(--correctText)">Correct answer</span><div style="display:flex;gap:8px;flex-wrap:wrap;">' + thumbs(correctAns, "var(--correctText)") + '</div></div>') +
+      '</div>';
+  } else if (q.type === "check"){
+    var yours = a ? q.answers.filter(function(x){ return a.ids.indexOf(x.id) >= 0; }).map(function(x){ return x.text; }).join(", ") : "—";
+    body = line(yours, correctAns.map(function(x){ return x.text; }).join(", "));
+  } else if (q.type === "para"){
+    body = '<span class="review-answer pre">Your answer: ' + escapeHtml(a ? a.text : "—") + '</span>' +
+      (q.scored ? '<span class="review-answer pre">Model answer: ' + escapeHtml(q.modelAnswer.join("\n")) + '</span>' +
+        (a && a.selfMark == null ? '<span class="review-answer">Not self-marked yet, so counted as not yet correct.</span>' : '') : '');
+  } else if (q.type === "scale"){
+    body = line(a ? String(a.value) : "—", q.answer);
+  } else if (q.type === "rating"){
+    body = '<span class="review-answer">Your rating: ' + (a ? a.value + " / " + q.max : "—") + '</span>';
+  } else if (q.isImageQuestion){
+    var chosen = a ? findAnswerById(q, a.id) : null;
+    var right = correctAns[0];
+    if (!chosen){
+      body = '<span class="review-answer">Your answer: —</span>';
+    } else if (correct){
+      body = '<div class="review-thumbs"><div class="review-thumb-col"><span>Your answer</span><img class="review-thumb" src="' + resolveImage(chosen.image) + '" alt="' + escapeHtml(chosen.alt) + '"></div></div>';
+    } else {
+      body = '<div class="review-thumbs">' +
+        '<div class="review-thumb-col"><span style="color:var(--incorrectText)">Your answer</span><img class="review-thumb" style="border-color:var(--incorrectText)" src="' + resolveImage(chosen.image) + '" alt="' + escapeHtml(chosen.alt) + '"></div>' +
+        '<div class="review-thumb-col"><span style="color:var(--correctText)">Correct answer</span><img class="review-thumb" style="border-color:var(--correctText)" src="' + resolveImage(right.image) + '" alt="' + escapeHtml(right.alt) + '"></div>' +
+      '</div>';
+    }
+  } else { // mc text, dropdown
+    var ch = a ? findAnswerById(q, a.id) : null;
+    body = line(ch ? ch.text : "—", correctAns[0].text);
+  }
+  return '<div class="review-card">' + top + body + '</div>';
+}
+
+/* Every "submit" path ends the same way as picking an MC answer: save,
+   re-render, then auto-advance one question after a short pause. */
+function advanceFrom(idx){
+  saveProgress();
+  render();
+  if (idx < quiz.questions.length - 1){
+    setTimeout(function(){
+      if (state.currentIndex === idx){ state.currentIndex = idx + 1; saveProgress(); render(); }
+    }, 420);
+  }
+}
+
+/* Short answer: matched trimmed + case-insensitive (and with runs of
+   spaces squashed) against every accepted answer. */
+function normText(s){ return String(s).trim().replace(/\s+/g, " ").toLowerCase(); }
+function submitFillAnswer(){
+  var idx = state.currentIndex;
+  var q = quiz.questions[idx];
+  var inputEl = document.getElementById("fillInput");
+  if (!inputEl) return;
+  var typed = inputEl.value.trim();
+  if (!typed) return;
+  var isCorrect = q.answers.some(function(a){ return normText(a.text) === normText(typed); });
+  state.answered[idx] = { text: typed, correct: isCorrect };
+  delete state.fillDraft[idx];
+  advanceFrom(idx);
+}
+
+/* Checkboxes: correct only if the ticked set is exactly the starred set. */
+function submitCheckAnswer(){
+  var idx = state.currentIndex;
+  var q = quiz.questions[idx];
+  var entry = state.answered[idx];
+  var picked = state.checkDraft[idx] || (entry ? entry.ids : []);
+  if (!picked.length) return;
+  var want = q.answers.filter(function(a){ return a.correct; }).map(function(a){ return a.id; });
+  var isCorrect = picked.length === want.length && want.every(function(id){ return picked.indexOf(id) >= 0; });
+  state.answered[idx] = { ids: picked.slice(), correct: isCorrect };
+  delete state.checkDraft[idx];
+  advanceFrom(idx);
+}
+
+function submitDropAnswer(){
+  var idx = state.currentIndex;
+  var q = quiz.questions[idx];
+  var sel = document.getElementById("dropSelect");
+  if (!sel || sel.value === "") return;
+  var id = parseInt(sel.value, 10);
+  state.answered[idx] = { id: id, correct: !!findAnswerById(q, id).correct };
+  delete state.fillDraft[idx];
+  advanceFrom(idx);
+}
+
+/* Paragraph: submitting reveals the model answer and stays put so the
+   pupil can compare; the self-mark buttons then score it and move on.
+   With no model answer it's just a response, so it moves on at once. */
+function submitParaAnswer(){
+  var idx = state.currentIndex;
+  var q = quiz.questions[idx];
+  var el = document.getElementById("paraInput");
+  if (!el) return;
+  var text = el.value.trim();
+  if (!text) return;
+  state.answered[idx] = { text: text, correct: false, selfMark: null };
+  delete state.fillDraft[idx];
+  if (q.scored){ saveProgress(); render(); }
+  else advanceFrom(idx);
+}
+
+function checkSvg(){ return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
+function xSvg(){ return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'; }
+
+function renderZoomOverlay(){
+  var z = state.zoom;
+  var stage2 = z.stage === 2;
+  return (
+    '<div class="zoom-overlay" data-action="zoom-close-backdrop">' +
+      '<div class="zoom-stage" data-action="zoom-stage">' +
+        '<img id="zoomImg" src="' + z.src + '" alt="' + escapeHtml(z.alt) + '" class="' + (stage2 ? "zoomed" : "") + '" style="transform: translate(' + z.tx + 'px,' + z.ty + 'px) scale(' + (stage2 ? z.scale : 1) + ');">' +
+        '<div class="zoom-toolbar">' +
+          '<button data-action="zoom-toggle" aria-label="' + (stage2 ? "Zoom out" : "Zoom in further") + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>' + (stage2 ? "" : '<line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line>') + '</svg></button>' +
+          '<button data-action="zoom-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>' +
+        '</div>' +
+        '<div class="zoom-alt"><span style="opacity:.7;">' + (stage2 ? 'Drag to look around · ' : '') + 'Click or tap anywhere to close</span></div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+/* While a picture is enlarged, a click or tap ANYWHERE closes it, except
+   on the zoom/close buttons, and except at the end of a drag to look
+   around a zoomed-in picture (zoomDragged, set in bindZoomDrag). */
+var zoomDragged = false;
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && state.zoom){ state.zoom = null; render(); } });
+app.addEventListener("pointerdown", function(){ zoomDragged = false; }, true);
+app.addEventListener("click", function(e){
+  if (state.zoom && e.target.closest(".zoom-overlay") && !e.target.closest(".zoom-toolbar")){
+    if (zoomDragged){ zoomDragged = false; return; }
+    state.zoom = null; render();
+    return;
+  }
+  var el = e.target.closest("[data-action]");
+  if (!el) return;
+  var action = el.getAttribute("data-action");
+
+  if (action === "start-quiz"){ newAttempt(); state.screen = "question"; render(); }
+  else if (action === "continue-quiz"){
+    var p = loadProgress();
+    if (p){ state.order = p.order; state.answered = p.answered; state.currentIndex = p.currentIndex; }
+    state.screen = "question"; render();
+  }
+  else if (action === "restart-quiz"){ clearProgress(); newAttempt(); state.screen = "question"; render(); }
+  else if (action === "finish-quiz"){
+    clearProgress(); logAttempt("completed");
+    var fs = computeScore();
+    state.perfectDate = null;
+    if (fs.total > 0 && fs.correct === fs.total){ state.perfectDate = new Date().toISOString(); }
+    state.screen = "results"; render();
+  }
+  else if (action === "toggle-theme"){
+    var order = ["light","dark","accessible","ocean","forest","plum"];
+    state.theme = order[(order.indexOf(state.theme)+1) % order.length];
+    localStorage.setItem("mcq_theme", state.theme); render();
+  }
+  else if (action === "toggle-fontsize"){
+    var forder = ["normal","larger","largest"];
+    state.fontSize = forder[(forder.indexOf(state.fontSize)+1) % forder.length];
+    localStorage.setItem("mcq_fontsize", state.fontSize); render();
+  }
+  else if (action === "toggle-consent"){
+    state.consent = el.checked;
+    localStorage.setItem("mcq_consent", state.consent ? "1" : "0"); render();
+  }
+  else if (action === "cycle-layout"){
+    var ids = LAYOUTS.map(function(x){ return x.id; });
+    state.layout = ids[(ids.indexOf(currentLayout().id) + 1) % ids.length];
+    try { localStorage.setItem("mcq_layout", state.layout); } catch(err){}
+    render();
+    var lb = app.querySelector(".layout-btn"); if (lb) lb.focus();
+  }
+  else if (action === "badge-download"){ downloadBadge(); }
+  else if (action === "badge-copy"){ copyBadge(); }
+  else if (action === "toggle-video"){ state.videoOpen = !state.videoOpen; render(); }
+  else if (action === "select-answer"){
+    var idx = state.currentIndex;
+    var q = quiz.questions[idx];
+    var id = parseInt(el.getAttribute("data-id"), 10);
+    var ans = findAnswerById(q, id);
+    state.answered[idx] = { id: id, correct: !!ans.correct };
+    saveProgress();
+    render();
+    // Selecting an answer always auto-advances to the next question —
+    // whether it's the first time this question's been answered, or the
+    // pupil jumped back via the nav to fix an earlier one. An earlier
+    // version of this only auto-advanced on a question's first answer, on
+    // the theory that a revisit-to-fix should leave the pupil in place —
+    // but that theory was wrong in practice: e.g. answering Q3 and
+    // immediately clicking nav button "2" (before Q3's own 420ms
+    // auto-advance had fired) left Q3 marked "answered" without the pupil
+    // ever having actually left it, so navigating back to Q3 afterwards
+    // was indistinguishable from a deliberate revisit-to-fix and wrongly
+    // got stuck too. Simpler and matches what's actually expected:
+    // picking an answer always moves forward one question; the nav is
+    // there for jumping anywhere else afterward.
+    if (idx < quiz.questions.length - 1){
+      setTimeout(function(){
+        if (state.currentIndex === idx){ state.currentIndex = idx + 1; saveProgress(); render(); }
+      }, 420);
+    }
+  }
+  else if (action === "submit-fill"){ submitFillAnswer(); }
+  else if (action === "submit-check"){ submitCheckAnswer(); }
+  else if (action === "submit-drop"){ submitDropAnswer(); }
+  else if (action === "submit-para"){ submitParaAnswer(); }
+  else if (action === "toggle-check"){
+    var ci = state.currentIndex;
+    var cid = parseInt(el.getAttribute("data-id"), 10);
+    var ce = state.answered[ci];
+    var cur = (state.checkDraft[ci] || (ce ? ce.ids : [])).slice();
+    var at = cur.indexOf(cid);
+    if (at >= 0) cur.splice(at, 1); else cur.push(cid);
+    state.checkDraft[ci] = cur;
+    render();
+  }
+  else if (action === "self-mark"){
+    var si = state.currentIndex;
+    var se = state.answered[si];
+    if (!se) return;
+    se.selfMark = parseInt(el.getAttribute("data-val"), 10);
+    se.correct = se.selfMark === 1;
+    advanceFrom(si);
+  }
+  else if (action === "pick-value"){
+    var vi = state.currentIndex;
+    var vq = quiz.questions[vi];
+    var v = parseInt(el.getAttribute("data-val"), 10);
+    state.answered[vi] = { value: v, correct: vq.scored ? v === vq.answer : false };
+    advanceFrom(vi);
+  }
+  else if (action === "goto-question"){
+    state.currentIndex = parseInt(el.getAttribute("data-idx"), 10); render();
+  }
+  else if (action === "nav-page-prev"){ state.navPage = Math.max(0, state.navPage - 1); render(); }
+  else if (action === "nav-page-next"){ state.navPage = state.navPage + 1; render(); }
+  else if (action === "zoom-open"){
+    state.zoom = { src: el.getAttribute("data-src"), alt: el.getAttribute("data-alt"), stage: 1, scale: 2.1, tx: 0, ty: 0 };
+    render();
+  }
+  else if (action === "zoom-toggle"){
+    state.zoom.stage = state.zoom.stage === 1 ? 2 : 1;
+    state.zoom.tx = 0; state.zoom.ty = 0;
+    render();
+  }
+  else if (action === "zoom-close" || action === "zoom-close-backdrop"){
+    if (action === "zoom-close-backdrop" && e.target.closest(".zoom-stage") && !e.target.closest(".zoom-toolbar")) {
+      // click inside the image area (not toolbar) while zoomed out just does nothing extra;
+      // dragging is handled separately. Only true backdrop clicks close it.
+      if (e.target.id !== undefined && el === e.target){ state.zoom = null; render(); }
+      return;
+    }
+    state.zoom = null; render();
+  }
+}, false);
+
+app.addEventListener("keydown", function(e){
+  var el = e.target.closest('[data-action="zoom-open"]');
+  if (el && (e.key === "Enter" || e.key === " ")){
+    e.preventDefault();
+    state.zoom = { src: el.getAttribute("data-src"), alt: el.getAttribute("data-alt"), stage: 1, scale: 2.1, tx: 0, ty: 0 };
+    render();
+  }
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("fill-input")){
+    e.preventDefault();
+    submitFillAnswer();
+  }
+});
+
+/* Keeps a not-yet-submitted fill-in-the-blank answer alive across a
+   render() triggered by something else entirely — toggling theme or text
+   size rebuilds bodySlot's innerHTML from scratch, which would otherwise
+   silently wipe out whatever the pupil had half-typed. */
+function keepDraft(e){
+  var c = e.target.classList;
+  if (c && (c.contains("fill-input") || c.contains("para-input") || c.contains("drop-select"))){
+    state.fillDraft[state.currentIndex] = e.target.value;
+  }
+}
+app.addEventListener("input", keepDraft);
+app.addEventListener("change", keepDraft);
+
+/* Drag-to-pan (stage 2), pointer events unify mouse + touch */
+function bindZoomDrag(){
+  var img = document.getElementById("zoomImg");
+  if (!img || !state.zoom || state.zoom.stage !== 2) return;
+  var dragging = false, startX, startY, startTx, startTy;
+  var frame = img.parentElement;
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+  function bounds(){
+    var scale = state.zoom.scale;
+    var fw = frame.clientWidth, fh = frame.clientHeight;
+    var iw = img.naturalWidth || fw, ih = img.naturalHeight || fh;
+    var fitScale = Math.min(fw / iw, fh / ih);
+    var dispW = iw * fitScale * scale, dispH = ih * fitScale * scale;
+    var maxX = Math.max(0, (dispW - fw) / 2), maxY = Math.max(0, (dispH - fh) / 2);
+    return { maxX: maxX, maxY: maxY };
+  }
+
+  img.addEventListener("pointerdown", function(e){
+    dragging = true; zoomDragged = false; img.classList.add("dragging");
+    startX = e.clientX; startY = e.clientY; startTx = state.zoom.tx; startTy = state.zoom.ty;
+    img.setPointerCapture(e.pointerId);
+  });
+  img.addEventListener("pointermove", function(e){
+    if (!dragging) return;
+    if (Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) > 6) zoomDragged = true;
+    var b = bounds();
+    state.zoom.tx = clamp(startTx + (e.clientX - startX), -b.maxX, b.maxX);
+    state.zoom.ty = clamp(startTy + (e.clientY - startY), -b.maxY, b.maxY);
+    img.style.transform = "translate(" + state.zoom.tx + "px," + state.zoom.ty + "px) scale(" + state.zoom.scale + ")";
+  });
+  function endDrag(){ dragging = false; img.classList.remove("dragging"); }
+  img.addEventListener("pointerup", endDrag);
+  img.addEventListener("pointercancel", endDrag);
+}
+
+/* Cross-widget sync: theme/text-size/consent set in another
+   same-origin iframe update this one immediately (spec: Multiple
+   widgets on one page). */
+window.addEventListener("storage", function(e){
+  if (e.key === "mcq_theme" && e.newValue){ state.theme = e.newValue; render(); }
+  if (e.key === "mcq_layout" && e.newValue){ state.layout = e.newValue; render(); }
+  if (e.key === "mcq_fontsize" && e.newValue){ state.fontSize = e.newValue; render(); }
+  if (e.key === "mcq_consent"){ state.consent = e.newValue === "1"; render(); }
+});
+
+/* iframe auto-resize: tell the parent page our height whenever it changes */
+var lastHeight = 0;
+function postHeight(){
+  requestAnimationFrame(function(){
+    var h = document.body.scrollHeight;
+    if (h !== lastHeight){
+      lastHeight = h;
+      try { window.parent.postMessage({ mcqWidgetHeight: h }, "*"); } catch(e){}
+    }
+  });
+}
+window.addEventListener("resize", function(){ render(); });
+
+/* Catches height changes render() doesn't know about — most importantly
+   the Google Fonts (Space Mono / DM Sans) swapping in shortly after first
+   paint, which can make the page taller than what postHeight() measured
+   at the initial render (a `display=swap` web font renders with a
+   fallback font first, then reflows once the real one loads). Without
+   this, the iframe can be left "chopped" — correct content, wrong box
+   height — until something else happens to trigger a resize. That's
+   exactly the failure seen live on gcsecs.com: a widget looked cut off
+   until the browser's zoom level was changed, which forces the same
+   resize/render/postHeight cycle this ResizeObserver now runs
+   automatically instead, catching font loads, image loads, or any other
+   future async content change, not just this one specific cause. */
+if (window.ResizeObserver){
+  new ResizeObserver(function(){ postHeight(); }).observe(document.body);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+render();
+
+})();
+</script>
+</body>
+</html>
