@@ -270,8 +270,8 @@ var SHOW_TIER_SWITCH = true;
 var BIOLOGY_FOLDER = "../02-Biology/";
 function bio(folder, file) { return BIOLOGY_FOLDER + encodeURI(folder + "/" + file); }
 /* Folder for each spec point, inside 02-Biology/. If the folders move on GitHub, change only these lines. */
-var F4111 = "4.1.1.1 Eukaryotes and prokaryotes/4.1.1 Cell structure";
-var F4112 = "4.1.1.1 Eukaryotes and prokaryotes/4.1.1 Cell structure/4.1.1.2 Animal and plant cells";
+var F4111 = "4.1.1 Cell structure/4.1.1.1 Eukaryotes and prokaryotes";
+var F4112 = "4.1.1 Cell structure/4.1.1.2 Animal and plant cells";
 
 var LEARN = {
   "4.1.1.1": [["Orders of magnitude explorer", bio(F4111, "04 - orders-of-magnitude-explainer.html")]]
@@ -284,7 +284,9 @@ var QUIZZES = {
               ["Comparing orders of magnitude", bio(F4111, "05 - comparing-orders-of-magnitude.html")],
               ["Orders of magnitude", bio(F4111, "06 - orders-of-magnitude.html")],
               ["Bacterial cell functions", bio(F4111, "07 - bacterial-cell-functions.html")]],
-  "4.1.1.2": [["Animal cell", bio(F4112, "01 - animal-cell.html")]],
+  "4.1.1.2": [["Animal cell", bio(F4112, "01 - animal-cell.html")],
+              ["Animal cells: name the part", bio(F4112, "02 - animal-cell-functions.html")],
+              ["Animal cell: find the label", bio(F4112, "03 - animal-cell-labels.html")]],
   "4.1.1.3": "", "4.1.1.4": "", "4.1.1.5": "",
   "4.1.2.1": "", "4.1.2.2": "", "4.1.2.3": "",
   "4.1.3.1": "", "4.1.3.2": "", "4.1.3.3": "",
