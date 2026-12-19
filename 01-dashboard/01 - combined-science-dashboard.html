@@ -21,6 +21,9 @@ button{font-family:var(--sans)}
 :root.big .app{max-width:1600px}
 header{flex:0 0 auto;height:60px;background:linear-gradient(100deg,#173653,#254d70);border-radius:8px;color:#fff;display:flex;align-items:center;padding:0 20px;gap:14px}
 .logo{width:40px;height:40px;flex:none}
+.home-link{color:inherit;text-decoration:none;border-radius:6px}
+.home-link:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.home-link:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .brand{text-decoration:none;cursor:pointer;display:inline-block;font:900 13px/1 Inter,system-ui,Arial,sans-serif;letter-spacing:.06em;color:#183956;background:#ffc51c;border:2px solid #111b25;border-radius:7px;padding:4px 7px 4px 8px;transform:rotate(-4deg);box-shadow:2px 2px 0 #111b25}
 :root:not(.no-motion) .brand{transition:transform .15s,box-shadow .15s,background .15s}
@@ -218,7 +221,7 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 </head>
 <body>
 <div class="app">
-<header><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M15 4h10M17 4v11L7 32a3 3 0 0 0 2.6 4.5h20.8A3 3 0 0 0 33 32L23 15V4" fill="#fff" stroke="#111b25" stroke-width="2" stroke-linejoin="round"/><path d="M11.5 26h17l3.6 6.2a2 2 0 0 1-1.7 3H9.6a2 2 0 0 1-1.7-3z" fill="#6fd884" stroke="#111b25" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="30" r="1.8" fill="#ffc51c" stroke="#111b25"/><circle cx="23" cy="31.5" r="1.3" fill="#ffc51c" stroke="#111b25"/></svg><h1><span><span class="cw">Combined </span>Science</span> <a class="brand" href="https://www.gcsecs.com/" target="_blank" rel="noopener" title="Visit gcsecs.com (opens in a new tab)" aria-label="GCSE CS website (opens in a new tab)">GCSECS🤣</a></h1>
+<header><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M15 4h10M17 4v11L7 32a3 3 0 0 0 2.6 4.5h20.8A3 3 0 0 0 33 32L23 15V4" fill="#fff" stroke="#111b25" stroke-width="2" stroke-linejoin="round"/><path d="M11.5 26h17l3.6 6.2a2 2 0 0 1-1.7 3H9.6a2 2 0 0 1-1.7-3z" fill="#6fd884" stroke="#111b25" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="30" r="1.8" fill="#ffc51c" stroke="#111b25"/><circle cx="23" cy="31.5" r="1.3" fill="#ffc51c" stroke="#111b25"/></svg><h1><a class="home-link" id="homeLink" href="#home" title="Back to the main page"><span class="cw">Combined </span>Science</a> <a class="brand" href="https://www.gcsecs.com/" target="_blank" rel="noopener" title="Visit gcsecs.com (opens in a new tab)" aria-label="GCSE CS website (opens in a new tab)">GCSECS🤣</a></h1>
 <div class="hright">
 <div class="tier" id="tierPick" role="radiogroup" aria-label="Which tier are you taking?" title="Foundation hides Higher-tier-only content"><button type="button" role="radio" data-tier="foundation"><span class="long">Foundation</span><span class="short">F</span></button><button type="button" role="radio" class="h" data-tier="higher"><span class="long">Higher</span><span class="short">H</span></button></div>
 <div class="theme-pick" id="themePick" role="radiogroup" aria-label="Colours"><span class="lbl">Colours</span><button type="button" role="radio" data-t="light" title="Light (default)" aria-label="Light"></button><button type="button" role="radio" data-t="soft" title="Soft cream (less glare)" aria-label="Soft cream, less glare"></button><button type="button" role="radio" data-t="dark" title="Dark mode" aria-label="Dark mode"></button><button type="button" role="radio" data-t="contrast" title="High contrast" aria-label="High contrast"></button><button type="button" role="radio" data-t="blue" title="Blue tint (easier reading)" aria-label="Blue tint, easier reading"></button></div>
@@ -996,7 +999,11 @@ window.addEventListener("message", function (e) {
   }
   sw("bigToggle", "big", "science.big", true);
   sw("motionToggle", "no-motion", "science.motion", false);
-  document.getElementById("homeBtn").addEventListener("click", function () { go("home"); });
+  function goHome(ev) { if (ev) ev.preventDefault();
+    var si = document.getElementById("srchInput"); if (si && si.value) { si.value = ""; si.dispatchEvent(new Event("input")); }
+    go("home"); }
+  document.getElementById("homeBtn").addEventListener("click", goHome);
+  document.getElementById("homeLink").addEventListener("click", goHome);
 })();
 render();
 </script>
