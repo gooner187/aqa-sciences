@@ -213,6 +213,9 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 .spec-box summary:focus-visible{outline:3px solid #3688ed;outline-offset:4px;border-radius:6px}
 .spec-box .chev{margin-left:auto;font-size:13px;font-weight:800;color:var(--text-muted);border:2px solid var(--line);border-radius:8px;padding:4px 10px;white-space:nowrap}
 .spec-box[open] summary{margin-bottom:8px}
+.spec-box.flash:not([open]) .chev{border-color:#ffc51c;color:var(--title)}
+:root:not(.no-motion) .spec-box.flash:not([open]) .chev{animation:showflash .5s ease-in-out 3 .3s}
+@keyframes showflash{0%,100%{background:transparent;color:var(--title)}50%{background:#ffc51c;color:#183956;transform:scale(1.08)}}
 .spec-box .chev::after{content:"Hide ▲"}
 .spec-box:not([open]) .chev::after{content:"Show ▼"}
 .quiz-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -687,14 +690,14 @@ function learnCard(code) {
       el("iframe", { class: "quiz-frame", src: l[1], title: l[0], loading: "lazy" })]); })));
 }
 /* Spec box on sub-topic pages: full width, points in two columns, with a Hide/Show
-   button. Whether it is open is remembered on the device (science.spec). */
+   button. andy's rule: it always starts closed on every page, and the Show button
+   flashes 3 times when the page opens (a steady highlight if Animations is off). */
 function specBox(s, know) {
-  var open = true; try { open = localStorage.getItem("science.spec") !== "closed"; } catch (e) {}
   var d = el("details", { class: "card spec-box" }, [
     el("summary", {}, [el("h3", {}, ["What you need to know", el("span", { class: "pill p2", text: "Spec" })]), el("span", { class: "chev", "aria-hidden": "true" })]),
     know, el("p", { class: "note", text: "Summarised from the AQA 8464 specification." })]);
-  if (open) d.open = true;
-  d.addEventListener("toggle", function () { store("science.spec", d.open ? "open" : "closed"); });
+  d.classList.add("flash");
+  d.addEventListener("toggle", function () { d.classList.remove("flash"); });
   return d;
 }
 function renderSub(topic, code) {
