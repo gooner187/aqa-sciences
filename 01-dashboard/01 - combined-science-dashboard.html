@@ -202,6 +202,19 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 .quiz-slot .big{font-size:38px}
 .quiz-slot b{display:block;font-size:17px;color:var(--title);margin:6px 0 4px}
 .quiz-slot p{margin:0;font-size:14px;line-height:1.5}
+/* Sub-topic page: spec box on top, quiz below (andy chose layout B, 19 Dec 2026) */
+.st-stack>.card+.card{margin-top:12px}
+.spec-box ul{columns:2;column-gap:32px}
+.spec-box li{break-inside:avoid}
+@media(max-width:760px){.spec-box ul{columns:1}}
+.spec-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}
+.spec-box summary::-webkit-details-marker{display:none}
+.spec-box summary h3{margin:0}
+.spec-box summary:focus-visible{outline:3px solid #3688ed;outline-offset:4px;border-radius:6px}
+.spec-box .chev{margin-left:auto;font-size:13px;font-weight:800;color:var(--text-muted);border:2px solid var(--line);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.spec-box[open] summary{margin-bottom:8px}
+.spec-box .chev::after{content:"Hide ▲"}
+.spec-box:not([open]) .chev::after{content:"Show ▼"}
 .quiz-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .quiz-tab{font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:8px;cursor:pointer;border:2px solid var(--line);background:var(--soft);color:var(--title)}
 .quiz-tab[aria-pressed="true"]{border-color:var(--bio);background:var(--soft2)}
@@ -286,7 +299,10 @@ var QUIZZES = {
               ["Bacterial cell functions", bio(F4111, "07 - bacterial-cell-functions.html")]],
   "4.1.1.2": [["Animal cell", bio(F4112, "01 - animal-cell.html")],
               ["Animal cells: name the part", bio(F4112, "02 - animal-cell-functions.html")],
-              ["Animal cell: find the label", bio(F4112, "03 - animal-cell-labels.html")]],
+              ["Animal cell: find the label", bio(F4112, "03 - animal-cell-labels.html")],
+              ["Plant cell", bio(F4112, "04 - plant-cell.html")],
+              ["Plant cells: name the part", bio(F4112, "05 - plant-cell-functions.html")],
+              ["Plant cell: find the label", bio(F4112, "06 - plant-cell-labels.html")]],
   "4.1.1.3": "", "4.1.1.4": "", "4.1.1.5": "",
   "4.1.2.1": "", "4.1.2.2": "", "4.1.2.3": "",
   "4.1.3.1": "", "4.1.3.2": "", "4.1.3.3": "",
@@ -670,6 +686,17 @@ function learnCard(code) {
     list.map(function (l) { return el("div", {}, [el("p", { class: "note", text: l[0] }),
       el("iframe", { class: "quiz-frame", src: l[1], title: l[0], loading: "lazy" })]); })));
 }
+/* Spec box on sub-topic pages: full width, points in two columns, with a Hide/Show
+   button. Whether it is open is remembered on the device (science.spec). */
+function specBox(s, know) {
+  var open = true; try { open = localStorage.getItem("science.spec") !== "closed"; } catch (e) {}
+  var d = el("details", { class: "card spec-box" }, [
+    el("summary", {}, [el("h3", {}, ["What you need to know", el("span", { class: "pill p2", text: "Spec" })]), el("span", { class: "chev", "aria-hidden": "true" })]),
+    know, el("p", { class: "note", text: "Summarised from the AQA 8464 specification." })]);
+  if (open) d.open = true;
+  d.addEventListener("toggle", function () { store("science.spec", d.open ? "open" : "closed"); });
+  return d;
+}
 function renderSub(topic, code) {
   var crumbsBase = [["Science", "home"], ["Biology", "biology"], [topic.code + " " + topic.name, "biology/" + topic.code]];
   if (code === topic.code) {   // whole-topic quiz
@@ -696,11 +723,7 @@ function renderSub(topic, code) {
     topbar(crumbsBase.concat([[s.code + " " + s.name]]), "biology/" + topic.code),
     el("h2", { class: "lg-title", text: s.icon + " " + s.code + " " + s.name }),
     tags.childNodes.length ? tags : null,
-    el("div", { class: "st-grid" }, [
-      el("div", { class: "card" }, [el("h3", {}, ["What you need to know", el("span", { class: "pill p2", text: "Spec" })]), know,
-        el("p", { class: "note", text: "Summarised from the AQA 8464 specification." })]),
-      quizCard(s.code, s.name)
-    ]),
+    el("div", { class: "st-stack" }, [specBox(s, know), quizCard(s.code, s.name)]),
     learnCard(s.code),
     jump
   );
