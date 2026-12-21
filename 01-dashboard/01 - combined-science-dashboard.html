@@ -60,7 +60,7 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 .theme-pick [data-t="contrast"]{background:linear-gradient(135deg,#fff 50%,#000 50%)}
 .theme-pick [data-t="blue"]{background:linear-gradient(135deg,#e3eef9 50%,#9fbddc 50%)}
 @media(max-width:1300px){.theme-pick .lbl{display:none}}
-@media(max-width:1000px){#bigToggle span:first-child,#motionToggle span:first-child{display:none}}
+@media(max-width:1100px){#bigToggle span:first-child,#motionToggle span:first-child{display:none}}
 @media(max-width:860px){.brand{display:none}#bigToggle{display:none}.tier .long{display:none}.tier .short{display:inline}}
 @media(max-width:600px){header{padding:0 9px;gap:8px}.homebtn{padding:6px 9px;font-size:12px}.app{margin:0;border-radius:0}.theme-pick{gap:3px;padding:3px 4px}.theme-pick button{width:18px;height:18px}.logo{display:none}h1{font-size:17px}#motionToggle{display:none}.tier button{padding:4px 8px}}
 @media(max-width:600px){.cw{display:none}}
@@ -233,6 +233,46 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 :root[data-theme="contrast"]{--page:#fff;--app:#fff;--app-border:#000;--card:#fff;--line:#000;--panel:#fff;--text:#000;--title:#000;--text2:#000;--text-muted:#000;--faint:#333;--soft:#fff;--soft2:#fff;--hover:#ffff9c;--hl:#ffd400;--hl-fg:#000}
 :root[data-theme="contrast"] .lg-cat,:root[data-theme="contrast"] .card,:root[data-theme="contrast"] .al-path{border-width:2px}
 :root[data-theme="blue"]{--page:#c9dcef;--app:#d8e7f5;--app-border:#b5cde6;--card:#cfe0f1;--line:#a9c4e0;--panel:#e3eef9;--text:#14304d;--title:#112b46;--text2:#2c4c6c;--text-muted:#3f5f80;--faint:#7d9bba;--soft:#d6e6f6;--soft2:#c6dbf0;--hover:#cfe2f5;--hl:#f3e6b0;--hl-fg:#5e4410}
+
+/* ===== Sub-topic page: 1 Know it / 2 Learn it / 3 Test it (andy chose mockup B, 21 Dec 2026) ===== */
+:root{--z1:#13a52f;--z2:#2f86d6;--z3:#7c4dff}
+.zn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:900;font-size:15px;flex:none}
+.z1 .zn,.zn.z1{background:var(--z1)}.z2 .zn,.zn.z2{background:var(--z2)}.z3 .zn,.zn.z3{background:var(--z3)}
+.zsec{background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--zc);border-radius:12px;padding:12px 14px;margin-top:12px;scroll-margin-top:10px}
+.zsec.z1{--zc:var(--z1)}.zsec.z2{--zc:var(--z2)}.zsec.z3{--zc:var(--z3)}
+.zhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.zhead h3{margin:0;font-size:18px;color:var(--title)}
+.zhead .why{font-size:13px;color:var(--text-muted);font-weight:600}
+.spec-box summary .why{font-size:13px;color:var(--text-muted);font-weight:600}
+.spec-box summary h3{font-size:18px}
+.spec-box summary .cnt{margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--soft2);color:var(--title);white-space:nowrap}
+.spec-box summary .cnt+.chev{margin-left:0}
+.zhead .cnt{margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--soft2);color:var(--title)}
+.zbody{margin-top:10px}
+.spec-box.zsec{border-left:8px solid var(--z1)}
+.spec-box.zsec.z2{border-left-color:var(--z2)}.spec-box.zsec.z3{border-left-color:var(--z3)}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.zitem{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;font-size:14px;font-weight:800;color:var(--title);background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px}
+.zitem .ic{font-size:20px;flex:none;width:28px;text-align:center}
+.zitem .k{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-top:1px}
+.zitem:hover{border-color:var(--zc,#5b9bd4);background:var(--hover)}
+.zitem[aria-pressed="true"]{border-color:var(--zc,#5b9bd4);box-shadow:inset 0 0 0 1px var(--zc,#5b9bd4)}
+.zplayer{margin-top:10px}
+.zplayer:empty{display:none}
+/* signpost tiles: tap to open/close a section */
+.zsign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
+.zsign button{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;background:var(--panel);border:2px solid var(--line);border-top:6px solid var(--zc);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--text)}
+.zsign button b{display:block;font-size:16px;color:var(--title)}
+.zsign button span.s{font-size:12px;color:var(--text-muted);font-weight:600}
+.zsign button:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--line)}
+.zsign .z1{--zc:var(--z1)}.zsign .z2{--zc:var(--z2)}.zsign .z3{--zc:var(--z3)}
+.zsign button .tg{margin-left:auto;font-size:12px;font-weight:800;color:var(--text-muted);border:2px solid var(--line);border-radius:8px;padding:3px 8px;white-space:nowrap}
+.zsign button.on{background:color-mix(in srgb,var(--zc) 14%,var(--panel));border-color:var(--zc)}
+.zsign button.on .tg{color:var(--title);border-color:var(--zc)}
+@media(max-width:700px){.zsign{gap:6px}.zsign button{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 4px}.zsign button span.s{display:none}.zsign button b{font-size:14px}.zsign button .tg{margin:2px 0 0;padding:1px 6px;font-size:11px}}
+@media(max-width:600px){.zlong{display:none}}
+.zsign.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zsoon{color:var(--text-muted);font-size:14px;margin:0}
 </style>
 </head>
 <body>
@@ -708,6 +748,59 @@ function specBox(s, know) {
   d.addEventListener("toggle", function () { d.classList.remove("flash"); });
   return d;
 }
+// ---------- Sub-topic page: 1 Know it / 2 Learn it / 3 Test it ----------
+// Each section starts closed (Know it's Show button flashes). The tiles at the top open a section and jump to it; tap again to close.
+var QUIZ_KIND = {   // optional second line under a quiz button, by quiz name (falls back to "Quiz")
+  "Animal cell": "Label the diagram", "Animal cells: name the part": "Name the part from its job", "Animal cell: find the label": "Find the label",
+  "Plant cell": "Label the diagram", "Plant cells: name the part": "Name the part from its job", "Plant cell: find the label": "Find the label",
+  "Animal or plant? (timed sort)": "Timed sort", "Estimating size": "Estimate the size"
+};
+function zItems(list, icon, zc, player, label, kinds) {
+  var grid = el("div", { class: "zgrid" });
+  list.forEach(function (q, i) {
+    var b = el("button", { class: "zitem", type: "button", style: "--zc:var(" + zc + ")", "aria-pressed": "false",
+      onclick: function () {
+        grid.querySelectorAll(".zitem").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        player.innerHTML = "";
+        player.appendChild(el("iframe", { class: "quiz-frame", src: q[1], title: q[0], allow: "clipboard-write" }));
+      } }, [el("span", { class: "ic", text: icon, "aria-hidden": "true" }), el("span", {}, [(list.length > 1 ? (i + 1) + ". " : "") + q[0], el("span", { class: "k", text: (kinds && kinds[q[0]]) || label })])]);
+    grid.appendChild(b);
+  });
+  return grid;
+}
+function zFold(n, cls, id, title, why, count, body) {
+  return el("details", { class: "card spec-box zsec " + cls, id: id }, [
+    el("summary", {}, [el("span", { class: "zn " + cls, text: String(n) }), el("h3", { text: title }), el("span", { class: "why zlong", text: why }), count ? el("span", { class: "cnt", text: count }) : null, el("span", { class: "chev", "aria-hidden": "true" })]),
+    body]);
+}
+function zoneLayout(s, know) {
+  var learn = (LEARN[s.code] || []).filter(function (l) { return l[1]; }), quiz = quizList(s.code);
+  var qN = quiz.length ? quiz.length + (quiz.length === 1 ? " quiz" : " quizzes") : "", lN = learn.length + (learn.length === 1 ? " explorer" : " explorers");
+  var know1 = specBox(s, know); know1.classList.add("zsec", "z1"); know1.id = "z-know";
+  var h = know1.querySelector("summary h3"); h.textContent = "";
+  h.append(el("span", { class: "zn z1", text: "1" }), el("span", {}, ["Know it", el("span", { class: "zlong", text: ": what you need to know" })]), el("span", { class: "pill p2", text: "Spec" }));
+  var secs = [[know1, "z1", "Know it", s.know.length + " key points from the spec"]];
+  if (learn.length) {   // no explorers yet: leave the Learn it section out
+    var lp = el("div", { class: "zplayer" });
+    secs.push([zFold(2, "z2", "z-learn", "Learn it", "Explore the ideas before you test yourself", lN, el("div", { class: "zbody" }, [zItems(learn, "🔭", "--z2", lp, "Interactive explorer"), lp])), "z2", "Learn it", lN + " to explore"]);
+  }
+  var qp = el("div", { class: "zplayer" });
+  var qBody = quiz.length ? el("div", { class: "zbody" }, [zItems(quiz, "🧠", "--z3", qp, "Quiz", QUIZ_KIND), qp])
+                          : el("div", { class: "zbody" }, [el("p", { class: "zsoon", text: "🚧 Quizzes on " + s.name + " are coming soon." })]);
+  secs.push([zFold(secs.length + 1, "z3", "z-test", "Test it", "Quizzes to help you remember the facts", qN || "Coming soon", qBody), "z3", "Test it", (qN || "Quizzes coming soon") + (qN ? " to remember the facts" : "")]);
+  var sign = el("div", { class: "zsign" + (secs.length === 2 ? " n2" : "") });
+  secs.forEach(function (sec, i) {
+    var d = sec[0], tg = el("span", { class: "tg", "aria-hidden": "true" });
+    var b = el("button", { class: sec[1], type: "button", "aria-controls": d.id,
+      onclick: function () { if (d.open) { d.open = false; return; } d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+      [el("span", { class: "zn " + sec[1], text: String(i + 1) }), el("span", {}, [el("b", { text: sec[2] }), el("span", { class: "s", text: sec[3] })]), tg]);
+    function sync() { var o = d.open; b.classList.toggle("on", o); b.setAttribute("aria-expanded", o ? "true" : "false"); tg.textContent = o ? "Hide \u25B2" : "Show \u25BC"; }
+    d.addEventListener("toggle", sync); sync();
+    sign.appendChild(b);
+  });
+  return el("div", {}, [sign].concat(secs.map(function (x) { return x[0]; })));
+}
 function renderSub(topic, code) {
   var crumbsBase = [["Science", "home"], ["Biology", "biology"], [topic.code + " " + topic.name, "biology/" + topic.code]];
   if (code === topic.code) {   // whole-topic quiz
@@ -734,8 +827,7 @@ function renderSub(topic, code) {
     topbar(crumbsBase.concat([[s.code + " " + s.name]]), "biology/" + topic.code),
     el("h2", { class: "lg-title", text: s.icon + " " + s.code + " " + s.name }),
     tags.childNodes.length ? tags : null,
-    el("div", { class: "st-stack" }, [specBox(s, know), quizCard(s.code, s.name)]),
-    learnCard(s.code),
+    zoneLayout(s, know),
     jump
   );
 }
