@@ -235,9 +235,9 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 :root[data-theme="blue"]{--page:#c9dcef;--app:#d8e7f5;--app-border:#b5cde6;--card:#cfe0f1;--line:#a9c4e0;--panel:#e3eef9;--text:#14304d;--title:#112b46;--text2:#2c4c6c;--text-muted:#3f5f80;--faint:#7d9bba;--soft:#d6e6f6;--soft2:#c6dbf0;--hover:#cfe2f5;--hl:#f3e6b0;--hl-fg:#5e4410}
 
 /* ===== Sub-topic page: 1 Know it / 2 Learn it / 3 Test it (andy chose mockup B, 21 Dec 2026) ===== */
-:root{--z1:#13a52f;--z2:#2f86d6;--z3:#7c4dff}
+:root{--z1:#13a52f;--z2:#2f86d6;--z3:#7c4dff;--z4:#d9480f}
 .zn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:900;font-size:15px;flex:none}
-.z1 .zn,.zn.z1{background:var(--z1)}.z2 .zn,.zn.z2{background:var(--z2)}.z3 .zn,.zn.z3{background:var(--z3)}
+.z1 .zn,.zn.z1{background:var(--z1)}.z2 .zn,.zn.z2{background:var(--z2)}.z3 .zn,.zn.z3{background:var(--z3)}.z4 .zn,.zn.z4{background:var(--z4)}
 .zsec{background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--zc);border-radius:12px;padding:12px 14px;margin-top:12px;scroll-margin-top:10px}
 .zsec.z1{--zc:var(--z1)}.zsec.z2{--zc:var(--z2)}.zsec.z3{--zc:var(--z3)}
 .zhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -284,14 +284,17 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 .ztabs2 button[aria-selected="true"]{opacity:1;background:var(--panel);border-color:var(--zc);border-top-width:7px;padding-bottom:13px;box-shadow:0 -3px 8px rgba(0,0,0,.06)}
 .ztabs2 button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--panel)}
 .ztabs2 button{position:relative}
-.ztabs2 .z1{--zc:var(--z1)}.ztabs2 .z2{--zc:var(--z2)}.ztabs2 .z3{--zc:var(--z3)}
+.ztabs2 .z1{--zc:var(--z1)}.ztabs2 .z2{--zc:var(--z2)}.ztabs2 .z3{--zc:var(--z3)}.ztabs2 .z4{--zc:var(--z4)}.ztabs2 b .sh{display:none}.ztabs2.n4{align-items:stretch}
+@media(min-width:701px){.ztabs2.n4 button.z4{flex-grow:1.45}}
+@media(max-width:1000px){.ztabs2.n4 .x{display:none}}
+@media(max-width:700px){.ztabs2.n4 b .lg{display:none}.ztabs2.n4 b .sh{display:inline}}
 .ztabs2 .x{margin-left:auto;font-size:12px;font-weight:800;color:var(--text-muted);white-space:nowrap}
 .ztabs2 button[aria-selected="true"] .x{color:var(--title)}
 :root:not(.no-motion) .ztabs2.flash button.z1 .zn{animation:tabflash .5s ease-in-out 3 .3s}
 .ztabs2.flash button.z1{border-color:#ffc51c;border-top-color:var(--z1);opacity:1}
 @keyframes tabflash{0%,100%{transform:none;box-shadow:none}50%{transform:scale(1.25);box-shadow:0 0 0 5px #ffc51c}}
 .zpanel2{background:var(--panel);border:2px solid var(--zc);border-radius:14px;padding:14px 16px;--zc:var(--line)}
-.zpanel2.z1{--zc:var(--z1)}.zpanel2.z2{--zc:var(--z2)}.zpanel2.z3{--zc:var(--z3)}
+.zpanel2.z1{--zc:var(--z1)}.zpanel2.z2{--zc:var(--z2)}.zpanel2.z3{--zc:var(--z3)}.zpanel2.z4{--zc:var(--z4)}
 .zpanel2 .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .zpanel2 .ph h3{margin:0;font-size:18px;color:var(--title)}
 .zpanel2 .ph .why{font-size:13px;color:var(--text-muted);font-weight:600}
@@ -358,6 +361,17 @@ var F4111 = "4.1.1 Cell structure/4.1.1.1 Eukaryotes and prokaryotes";
 var F4112 = "4.1.1 Cell structure/4.1.1.2 Animal and plant cells";
 var F4113 = "4.1.1 Cell structure/4.1.1.3 Cell specialisation";
 var F4114 = "4.1.1 Cell structure/4.1.1.4 Cell differentiation";
+
+/* EXAM: exam style question papers, the 4th tab on a sub-topic page.
+   spec number -> [[name, url, number of questions, total marks]].
+   TO ADD A PAPER: add one line here, e.g.
+     "4.1.1.1": [["Eukaryotes and prokaryotes", bio(F4111, "NN - file-name.html"), 10, 25]],
+   A spec number with no line (or an empty address) shows no tab. */
+var EXAM = {
+  "4.1.1.1": [["Eukaryotes and prokaryotes", bio(F4111, "08 - eukaryotes-prokaryotes-exam-questions.html"), 10, 25]],
+  "4.1.1.4": [["Cell differentiation", bio(F4114, "04 - cell-differentiation-exam-questions.html"), 10, 25]]
+};
+function examList(code) { return (EXAM[code] || []).filter(function (x) { return x[1]; }); }
 
 var LEARN = {
   "4.1.1.1": [["Orders of magnitude explorer", bio(F4111, "04 - orders-of-magnitude-explainer.html")]],
@@ -845,7 +859,13 @@ function tabLayout(s, know) {
   var qp = el("div", { class: "zplayer" });
   tabs.push({ id: "test", z: "z3", t: "Test it", sub: qN ? qN + " to remember the facts" : "Quizzes coming soon", why: "Quizzes to help you remember the facts",
     body: quiz.length ? el("div", {}, [zItems(quiz, "🧠", "--z3", qp, "Quiz", QUIZ_KIND), qp]) : el("p", { class: "zsoon", text: "🚧 Quizzes on " + s.name + " are coming soon." }) });
-  var bar = el("div", { class: "ztabs2", role: "tablist", "aria-label": "Know it, Learn it, Test it" });
+  var exam = examList(s.code);
+  if (exam.length) {   // no paper yet: leave the tab out
+    var x = exam[0], xp = el("div", { class: "zplayer" }), frame = function (e) { return el("iframe", { class: "quiz-frame", src: e[1], title: e[0] + " exam style questions", allow: "clipboard-write" }); };
+    tabs.push({ id: "exam", z: "z4", t: "Exam style questions", short: "Exam", sub: exam.length > 1 ? exam.length + " papers" : x[2] + " questions, " + x[3] + " marks", why: "Answer on screen or download, then use the mark scheme",
+      body: exam.length > 1 ? el("div", {}, [zItems(exam, "📝", "--z4", xp, "Exam style paper"), xp]) : frame(x) });   // one paper opens straight away
+  }
+  var bar = el("div", { class: "ztabs2 n" + tabs.length, role: "tablist", "aria-label": tabs.map(function (t) { return t.t; }).join(", ") });
   var panel = el("div", { class: "zpanel2", role: "tabpanel" });
   var cur = null;
   function show(i) {
@@ -853,14 +873,14 @@ function tabLayout(s, know) {
     cur = (cur === i) ? null : i;   // tap the open tab again to close it
     [].forEach.call(bar.children, function (b, j) { b.setAttribute("aria-selected", j === cur ? "true" : "false"); b.querySelector(".x").textContent = j === cur ? "Hide ▲" : "Show ▼"; });
     panel.innerHTML = "";
-    if (cur === null) { panel.className = "zpanel2 closed"; panel.appendChild(el("p", { text: "Pick a tab above: start with Know it, then Learn it, then Test it." })); return; }
+    if (cur === null) { panel.className = "zpanel2 closed"; panel.appendChild(el("p", { text: "Pick a tab above: work through them in order, starting with Know it." })); return; }
     var t = tabs[cur];
     panel.className = "zpanel2 " + t.z;
     panel.append(el("div", { class: "ph" }, [el("span", { class: "zn " + t.z, text: String(cur + 1) }), el("h3", { text: t.t }), el("span", { class: "why", text: t.why }), t.id === "know" ? el("span", { class: "pill p2", text: "Spec" }) : null]), t.body);
   }
   tabs.forEach(function (t, i) {
     bar.appendChild(el("button", { class: t.z, type: "button", role: "tab", "aria-selected": "false", onclick: function () { show(i); } },
-      [el("span", { class: "zn " + t.z, text: String(i + 1) }), el("span", { style: "min-width:0" }, [el("b", { text: t.t }), el("span", { class: "s", text: t.sub })]), el("span", { class: "x" })]));
+      [el("span", { class: "zn " + t.z, text: String(i + 1) }), el("span", { style: "min-width:0" }, [el("b", {}, [el("span", { class: "lg", text: t.t }), el("span", { class: "sh", text: t.short || t.t })]), el("span", { class: "s", text: t.sub })]), el("span", { class: "x" })]));
   });
   if (TAB_START === "know") show(0); else { cur = 0; show(0); bar.classList.add("flash"); }
   return el("div", { class: "ztabwrap" }, [bar, panel]);
@@ -978,7 +998,7 @@ function buildIndex() {
       a.subs.forEach(function (s) {
         var q = quizList(s.code), l = (LEARN[s.code] || []).filter(function (x) { return x[1]; });
         add({ title: s.name, code: s.code, sub: q.length ? quizReadyText(s.code) + ": " + q.map(function (x) { return x[0]; }).filter(Boolean).join(", ") : "Quiz coming soon",
-              body: (s.know || []).join(" ") + " " + l.map(function (x) { return x[0]; }).join(" ") + (s.rp ? " required practical RP" + s.rp + " " + RP_NAMES[s.rp] : ""),
+              body: (s.know || []).join(" ") + " " + l.map(function (x) { return x[0]; }).join(" ") + (examList(s.code).length ? " exam style questions paper mark scheme" : "") + (s.rp ? " required practical RP" + s.rp + " " + RP_NAMES[s.rp] : ""),
               where: "Biology › " + t.code + " " + t.name + " › " + a.code + " " + a.name, hash: "biology/" + t.code + "/" + s.code, icon: s.icon, ht: s.ht, kind: "Sub-topic", quiz: q.length > 0 });
       });
     });
