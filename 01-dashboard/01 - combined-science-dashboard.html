@@ -361,6 +361,7 @@ var F4111 = "4.1.1 Cell structure/4.1.1.1 Eukaryotes and prokaryotes";
 var F4112 = "4.1.1 Cell structure/4.1.1.2 Animal and plant cells";
 var F4113 = "4.1.1 Cell structure/4.1.1.3 Cell specialisation";
 var F4114 = "4.1.1 Cell structure/4.1.1.4 Cell differentiation";
+var F4115 = "4.1.1 Cell structure/4.1.1.5 Microscopy";
 
 /* EXAM: exam style question papers, the 4th tab on a sub-topic page.
    spec number -> [[name, url, number of questions, total marks]].
@@ -379,7 +380,9 @@ var LEARN = {
   "4.1.1.1": [["Orders of magnitude explorer", bio(F4111, "04 - orders-of-magnitude-explainer.html")]],
   "4.1.1.2": [["Estimating size explorer", bio(F4112, "08 - estimation-explainer.html")]],
   "4.1.1.3": [["Cell adaptations explorer", bio(F4113, "04 - cell-adaptations-explainer.html")]],
-  "4.1.1.4": [["Cell differentiation explorer", bio(F4114, "01 - cell-differentiation-explainer.html")]]
+  "4.1.1.4": [["Cell differentiation explorer", bio(F4114, "01 - cell-differentiation-explainer.html")]],
+  "4.1.1.5": [["Light and electron microscopes", bio(F4115, "02 - microscope-comparison-explainer.html")],
+              ["Calculating magnification", bio(F4115, "04 - calculating-magnification-explainer.html")]]
 };
 
 var QUIZZES = {
@@ -402,7 +405,10 @@ var QUIZZES = {
               ["Specialised cells: where are they found?", bio(F4113, "03 - where-cells-found.html")]],
   "4.1.1.4": [["Differentiation in animals", bio(F4114, "02 - differentiation-animals.html")],
               ["Differentiation: plants vs animals", bio(F4114, "03 - differentiation-plants.html")]],
-  "4.1.1.5": "",
+  "4.1.1.5": [["Label the microscope", bio(F4115, "01 - microscope-labelling.html")],
+              ["Onion cell practical: help a classmate", bio(F4115, "03 - onion-cell-practical.html")],
+              ["Converting units", bio(F4115, "05 - unit-conversions.html")],
+              ["Light vs electron microscope", bio(F4115, "06 - light-vs-electron.html")]],
   "4.1.2.1": "", "4.1.2.2": "", "4.1.2.3": "",
   "4.1.3.1": "", "4.1.3.2": "", "4.1.3.3": "",
   "4.1": "",  /* whole-topic quiz */
@@ -801,7 +807,9 @@ function specBox(s, know) {
 var QUIZ_KIND = {   // optional second line under a quiz button, by quiz name (falls back to "Quiz")
   "Animal cell": "Label the diagram", "Animal cells: name the part": "Name the part from its job", "Animal cell: find the label": "Find the label",
   "Plant cell": "Label the diagram", "Plant cells: name the part": "Name the part from its job", "Plant cell: find the label": "Find the label",
-  "Animal or plant? (timed sort)": "Timed sort", "Estimating size": "Estimate the size"
+  "Animal or plant? (timed sort)": "Timed sort", "Estimating size": "Estimate the size", "Label the microscope": "Drag and drop",
+  "Onion cell practical: help a classmate": "Order the steps, fill the gaps",
+  "Converting units": "mm, µm, nm and standard form", "Light vs electron microscope": "Tap the right microscope"
 };
 function zItems(list, icon, zc, player, label, kinds) {
   var grid = el("div", { class: "zgrid" });
