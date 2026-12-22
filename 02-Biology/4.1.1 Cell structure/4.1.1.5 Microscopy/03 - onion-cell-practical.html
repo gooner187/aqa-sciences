@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onion cell practical</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  body[data-theme="light"]{
+    --pageBg:#F7F5F1; --text:#1F2421; --secondary:#636A78; --mutedLabel:#736E64; --wordmark:#8A8477;
+    --cardBg:#FFFFFF; --cardBorder:#E5E1D8; --badgeBg:#F1EFE9; --badgeText:#636A78;
+    --accent:#3B5BDB; --accentBg:#F5F7FF; --accentBadgeBg:#E8ECFC; --accentText:#3B5BDB;
+    --navDoneBorder:#1F2421; --navDoneText:#1F2421; --navDoneBg:#FFFFFF;
+    --navLockedBg:#EDEAE3; --navLockedText:#B5AF9F;
+    --iconBg:#FFFFFF; --iconBorder:#E5E1D8; --iconColor:#1F2421;
+    --correctBg:#E4F5EC; --correctText:#0F9D6C; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="dark"]{
+    --pageBg:#1B1D1B; --text:#F2F0EA; --secondary:#A9A79E; --mutedLabel:#8C897E; --wordmark:#8C897E;
+    --cardBg:#262825; --cardBorder:#3A3C37; --badgeBg:#33352F; --badgeText:#A9A79E;
+    --accent:#7C93F2; --accentBg:#2A2D45; --accentBadgeBg:#33375C; --accentText:#AAB8FA;
+    --navDoneBorder:#F2F0EA; --navDoneText:#F2F0EA; --navDoneBg:#262825;
+    --navLockedBg:#2E302B; --navLockedText:#65635A;
+    --iconBg:#262825; --iconBorder:#3A3C37; --iconColor:#F2F0EA;
+    --correctBg:#1E3A2E; --correctText:#5FD9A4; --incorrectBg:#3B2323; --incorrectText:#F28B8B;
+  }
+  body[data-theme="accessible"]{
+    --pageBg:#FDF6E3; --text:#3B3A36; --secondary:#6B675D; --mutedLabel:#757161; --wordmark:#8A8574;
+    --cardBg:#FFFBEF; --cardBorder:#E8DCC0; --badgeBg:#F3E9D2; --badgeText:#6B675D;
+    --accent:#6B4A94; --accentBg:#F1EAF7; --accentBadgeBg:#E6D9F0; --accentText:#5A3D7D;
+    --navDoneBorder:#3B3A36; --navDoneText:#3B3A36; --navDoneBg:#FFFBEF;
+    --navLockedBg:#EFE6CE; --navLockedText:#B3A98C;
+    --iconBg:#FFFBEF; --iconBorder:#E8DCC0; --iconColor:#3B3A36;
+    --correctBg:#E9E4CC; --correctText:#4A5D3A; --incorrectBg:#F1DCCB; --incorrectText:#8A4A2E;
+  }
+  body[data-theme="ocean"]{
+    --pageBg:#F3F6FB; --text:#182233; --secondary:#5C6B84; --mutedLabel:#656F7F; --wordmark:#8A97AC;
+    --cardBg:#FFFFFF; --cardBorder:#DCE4F0; --badgeBg:#EAF0FA; --badgeText:#5C6B84;
+    --accent:#1D6FE0; --accentBg:#E9F1FE; --accentBadgeBg:#D6E7FD; --accentText:#1B67D2;
+    --navDoneBorder:#182233; --navDoneText:#182233; --navDoneBg:#FFFFFF;
+    --navLockedBg:#E4EAF3; --navLockedText:#A8B4C7;
+    --iconBg:#FFFFFF; --iconBorder:#DCE4F0; --iconColor:#182233;
+    --correctBg:#E1F3EC; --correctText:#0F9D6C; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="forest"]{
+    --pageBg:#F2F8F6; --text:#122420; --secondary:#4E6A61; --mutedLabel:#5D766E; --wordmark:#7FA096;
+    --cardBg:#FFFFFF; --cardBorder:#D8EAE3; --badgeBg:#E6F3EE; --badgeText:#4E6A61;
+    --accent:#0E8F72; --accentBg:#E4F5EF; --accentBadgeBg:#CFEEE3; --accentText:#0A7D62;
+    --navDoneBorder:#122420; --navDoneText:#122420; --navDoneBg:#FFFFFF;
+    --navLockedBg:#DEEEE7; --navLockedText:#9BBBB0;
+    --iconBg:#FFFFFF; --iconBorder:#D8EAE3; --iconColor:#122420;
+    --correctBg:#DCEFE6; --correctText:#0E8F72; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="plum"]{
+    --pageBg:#F7F2FA; --text:#28183A; --secondary:#6F5C82; --mutedLabel:#796A88; --wordmark:#9987AD;
+    --cardBg:#FFFFFF; --cardBorder:#E7DAF0; --badgeBg:#F1E7F7; --badgeText:#6F5C82;
+    --accent:#8034C2; --accentBg:#F1E6FA; --accentBadgeBg:#E4D0F5; --accentText:#8034C2;
+    --navDoneBorder:#28183A; --navDoneText:#28183A; --navDoneBg:#FFFFFF;
+    --navLockedBg:#EBDFF3; --navLockedText:#B49FC6;
+    --iconBg:#FFFFFF; --iconBorder:#E7DAF0; --iconColor:#28183A;
+    --correctBg:#E7E0F2; --correctText:#5A3D7D; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+
+  body[data-fontsize="normal"]{ --qSize:21px; --qLine:1.45; --aSize:15.5px; --badgeSize:13px; --btnPad:16px 18px; }
+  body[data-fontsize="larger"]{ --qSize:24px; --qLine:1.45; --aSize:17.5px; --badgeSize:14px; --btnPad:18px 18px; }
+  body[data-fontsize="largest"]{ --qSize:27px; --qLine:1.4; --aSize:19.5px; --badgeSize:15px; --btnPad:20px 18px; }
+
+
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:'DM Sans',system-ui,sans-serif; background:var(--pageBg); color:var(--text); transition:background .15s ease, color .15s ease; }
+  button{ font-family:inherit; }
+  #app{ width:100%; max-width:640px; margin:0 auto; position:relative; }
+  .mono{ font-family:'Space Mono',monospace; }
+
+  /* header (same as the quiz widgets) */
+  .hdr{ display:flex; justify-content:space-between; align-items:center; padding:20px 24px; gap:8px; }
+  .hdr-title{ font-family:'Space Mono',monospace; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--wordmark); }
+  .hdr-controls{ display:flex; align-items:center; gap:8px; }
+  .icon-btn{ width:36px; height:36px; border-radius:999px; border:1.5px solid var(--iconBorder); background:var(--iconBg); color:var(--iconColor); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .icon-btn:focus-visible, button:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+  .body{ padding:0 32px 32px; }
+  .eyebrow{ font-family:'Space Mono',monospace; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); }
+  h1{ margin:6px 0 6px; font-size:30px; font-weight:700; line-height:1.15; }
+  .sub{ margin:0 0 20px; font-size:15.5px; color:var(--secondary); line-height:1.45; }
+
+  .consent-row{ display:flex; align-items:flex-start; gap:10px; margin:22px 0 0; padding:12px 14px; border-radius:12px; background:var(--badgeBg); border:1px solid var(--cardBorder); z-index:1; }
+  .consent-row input{ width:20px; height:20px; flex:0 0 auto; margin-top:1px; accent-color:var(--accent); }
+  .consent-row label{ font-size:12.5px; line-height:1.5; color:var(--secondary); cursor:pointer; }
+
+  /* labelling screen */
+  .chip.sel{ background:var(--accent); color:#fff; box-shadow:0 0 0 3px var(--accentBadgeBg); }
+  .chip.ghost{ opacity:.3; }
+  .chip.locked{ cursor:default; border-color:var(--correctText); background:var(--correctBg); color:var(--correctText); }
+  .drag-clone{ position:fixed; z-index:100; pointer-events:none; margin:0; transform:translate(-50%,-50%) rotate(-2deg); box-shadow:0 10px 24px rgba(0,0,0,.25); background:var(--accent); color:#fff; }
+  .mode-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 14px; flex-wrap:wrap; }
+  .mode-grp{ display:flex; align-items:center; gap:10px; }
+  #app.wide{ max-width:980px; }
+  .mode-cap{ font-size:13px; font-weight:600; color:var(--secondary); }
+  .drag-clone{ transition:width .12s ease, font-size .12s ease; }
+  .bank-label{ margin:18px 0 8px; font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--mutedLabel); }
+  .bank{ display:flex; flex-wrap:wrap; gap:10px; min-height:64px; padding:12px; border-radius:14px; border:2px dashed var(--cardBorder); background:var(--badgeBg); }
+  .bank.hot{ border-color:var(--accent); background:var(--accentBg); }
+  .bank-empty{ align-self:center; font-size:13.5px; color:var(--mutedLabel); }
+  .hint{ margin:8px 0 0; font-size:12.5px; color:var(--mutedLabel); }
+  .tracker{ margin:18px 0 0; padding:14px 16px; border-radius:16px; border:1.5px solid var(--cardBorder); background:var(--cardBg); }
+  .tk-head{ font-size:13px; font-weight:700; color:var(--secondary); display:flex; justify-content:space-between; }
+  .tk-count{ color:var(--mutedLabel); font-weight:600; }
+  .tk-list{ list-style:none; display:flex; justify-content:space-around; gap:8px; margin:12px 0 6px; padding:0; }
+  .tk{ display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; min-width:0; text-align:center; }
+  .tk-dot{ width:38px; height:38px; border-radius:50%; border:2.5px dashed var(--cardBorder); display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800; color:#7A5600; background:transparent; }
+  .tk.here .tk-dot{ border-color:var(--accent); border-style:solid; }
+  .tk.won .tk-dot{ border:2.5px solid #C9971C; background:#FFD966; }
+  .tk-lab{ font-size:11.5px; line-height:1.25; color:var(--mutedLabel); }
+  .tk.here .tk-lab{ color:var(--accentText); font-weight:700; }
+  .tk.won .tk-lab{ color:var(--secondary); }
+  .tk-note{ margin:4px 0 0; font-size:12px; color:var(--mutedLabel); text-align:center; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .reset-warn{ margin-top:12px; padding:14px 16px; border-radius:14px; border:1.5px solid #D9534F; background:rgba(217,83,79,.08); }
+  .reset-warn p{ margin:0; font-size:14px; line-height:1.45; color:var(--secondary); }
+  .reset-warn .actions{ margin-top:12px; }
+  .btn-danger{ padding:12px 22px; border-radius:999px; border:none; background:#C9302C; color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
+  .btn-danger:hover{ background:#A82824; }
+
+  .actions{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:18px; }
+  .btn-primary{ padding:14px 28px; border-radius:999px; border:none; background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 10px 24px rgba(59,91,219,0.28); }
+  .btn-primary:disabled{ background:var(--navLockedBg); color:var(--navLockedText); box-shadow:none; cursor:not-allowed; }
+  .btn-secondary{ padding:12px 22px; border-radius:999px; border:1.5px solid var(--cardBorder); background:var(--cardBg); color:var(--secondary); font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+  .btn-secondary:hover{ border-color:var(--accent); color:var(--accentText); }
+
+  .result{ margin-top:16px; padding:18px 20px; border-radius:16px; border:1.5px solid var(--cardBorder); background:var(--cardBg); }
+  .result.stale{ opacity:.6; }
+  .score{ font-family:'Space Mono',monospace; font-size:40px; font-weight:700; color:var(--accent); line-height:1; }
+  .score small{ font-size:16px; color:var(--secondary); font-weight:400; }
+  .result p{ margin:8px 0 0; font-size:15px; line-height:1.45; color:var(--text); }
+  .result.allright{ border-color:var(--correctText); background:var(--correctBg); }
+  .result.allright .score{ color:var(--correctText); }
+  .ribbon-wrap{ display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:14px; }
+  .badge-img{ width:280px; max-width:100%; height:auto; display:block; }
+  .badge-actions{ display:flex; gap:8px; }
+  .badge-act{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--cardBorder); background:var(--cardBg); color:var(--secondary); font-size:12.5px; font-weight:600; cursor:pointer; }
+  .badge-act:hover{ border-color:var(--accent); color:var(--accentText); }
+  .badge-msg{ min-height:16px; margin:0; font-size:12px; color:var(--secondary); text-align:center; }
+
+  @media (max-width:480px){
+    .hdr{ padding:14px 16px; }
+    .icon-btn{ width:32px; height:32px; }
+    .body{ padding:0 14px 24px; }
+    h1{ font-size:25px; }
+    .bank .chip, .fslot .chip{ font-size:var(--aSize); padding:6px 12px; min-height:38px; }
+    .drag-clone.over-zone{ font-size:12.5px; padding:4px 5px; }
+    .score{ font-size:34px; }
+  }
+
+  /* parts switch */
+  .part-switch{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; margin:0 0 18px; border-radius:18px; background:var(--badgeBg); border:1.5px solid var(--cardBorder); }
+  .part-switch button{ border:none; background:none; padding:9px 8px; border-radius:14px; font-size:14px; font-weight:600; line-height:1.2; color:var(--secondary); cursor:pointer; }
+  .part-switch button[aria-current="true"]{ background:var(--accent); color:#fff; }
+
+  /* messages from the classmate */
+  .msg{ display:flex; gap:12px; align-items:flex-end; margin:0 0 18px; }
+  .face{ flex:0 0 46px; width:46px; height:46px; }
+  .bubble{ position:relative; padding:12px 16px; border-radius:18px 18px 18px 5px; background:var(--cardBg); border:1.5px solid var(--cardBorder); font-size:15px; line-height:1.45; }
+  .bubble b{ display:block; font-size:12.5px; color:var(--accentText); margin-bottom:2px; }
+  h2{ margin:0 0 4px; font-size:21px; line-height:1.2; }
+  .task-sub{ margin:0 0 14px; font-size:14.5px; line-height:1.45; color:var(--secondary); }
+
+  .work{ display:grid; gap:14px; }
+  .wide .work{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:start; }
+  .wide .bank-label{ margin-top:0; }
+  .panel{ border-radius:16px; border:1.5px solid var(--cardBorder); background:var(--cardBg); padding:14px; }
+  .bank.steps{ flex-direction:column; align-items:stretch; flex-wrap:nowrap; }
+
+  .chip{ display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:7px 13px; border-radius:10px; border:2px solid var(--accent); background:var(--accentBg); color:var(--accentText); font-size:var(--aSize); font-weight:600; line-height:1.25; text-align:center; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .chip.step{ justify-content:flex-start; text-align:left; width:100%; min-height:46px; }
+
+  /* numbered steps */
+  .slots{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .slots li{ display:flex; gap:10px; align-items:stretch; }
+  .num{ flex:0 0 32px; height:32px; margin-top:7px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-weight:700; font-size:15px; background:var(--badgeBg); border:1.5px solid var(--cardBorder); color:var(--secondary); }
+  .slot{ flex:1 1 auto; min-width:0; min-height:46px; display:flex; align-items:center; justify-content:center; border-radius:12px; border:2px dashed var(--secondary); background:var(--pageBg); cursor:pointer; }
+  .slot.empty::after, .gap.empty::after{ content:"?"; font-family:'Space Mono',monospace; font-weight:700; color:var(--mutedLabel); }
+  .slot.filled, .gap.filled{ border-color:transparent; background:transparent; }
+  .slot.filled .chip{ align-self:stretch; }
+  .want{ border-color:var(--accent) !important; }
+  .slot.hot, .gap.hot{ border:2px solid var(--accent); background:var(--accentBg); }
+  .done-step{ flex:1 1 auto; padding:9px 13px; border-radius:10px; border:2px solid var(--correctText); background:var(--correctBg); font-size:var(--aSize); line-height:1.3; }
+  .done-step b{ display:block; color:var(--correctText); }
+  .done-step span{ display:block; margin-top:3px; font-size:.88em; color:var(--text); }
+  .num.ok{ background:var(--correctText); border-color:var(--correctText); color:#fff; }
+  .know{ margin:12px 0 0; font-size:14px; line-height:1.45; color:var(--secondary); }
+
+  /* paragraph */
+  .para p{ margin:0 0 14px; font-size:calc(var(--aSize) + 1px); line-height:2.7; }
+  .para p:last-child{ margin-bottom:0; }
+  .gap{ display:inline-flex; vertical-align:middle; align-items:center; justify-content:center; min-width:112px; min-height:38px; margin:0 1px 0 3px; border-radius:10px; border:2px dashed var(--secondary); background:var(--pageBg); cursor:pointer; line-height:1.2; }
+  .gap .chip{ min-height:34px; padding:4px 11px; width:100%; }
+  .nb{ white-space:nowrap; }
+  @media (max-width:480px){
+    .panel{ padding:10px; }
+    .part-switch button{ font-size:12.5px; padding:8px 4px; }
+    .chip, .bank .chip{ padding:6px 11px; }
+    .num{ flex-basis:28px; height:28px; margin-top:9px; font-size:13px; }
+    .slots li{ gap:8px; }
+    .gap{ min-width:96px; }
+  }
+</style>
+</head>
+<body data-theme="light" data-fontsize="normal">
+<div id="app"></div>
+<script>
+/* ==================== EDIT THE CONTENT HERE ==================== */
+
+/* The stain. Change it here and it changes in the steps AND the paragraph, e.g. "iodine solution". */
+var STAIN = "methylene blue";
+
+var FRIEND = "Sam";   // the classmate who missed the lesson
+
+/* Steps are listed in the correct order: [step, why it matters (shown once the order is right)].
+   "after" is only for a part where some steps can be swapped: it lists which steps (numbered from 1)
+   must already be done before each one. Any order that obeys it is marked right. */
+var PARTS = [
+  { id: "slide", kind: "order", tab: "1. Prepare the slide", short: "Slide<br>steps",
+    title: "Prepare the slide", ask: "I don’t even know how to get the onion onto the slide. What do I do first?",
+    thanks: "That makes sense now, thank you! My slide is ready. What do I do with the microscope?",
+    steps: [
+      ["Snap a piece of onion in half", "The snapped edge makes the thin inner layer easy to peel."],
+      ["Use forceps to peel off a thin inner layer", "It must be thin so that light can pass through the cells."],
+      ["Lay the thin layer flat in a drop of water on a slide", "The water helps it lie flat and stops the cells drying out."],
+      ["Add two drops of " + STAIN, "The stain makes parts of the cells, such as the nucleus, easier to see."],
+      ["Slowly lower a cover slip on top, at an angle", "Going slowly at an angle stops air bubbles getting trapped."]
+    ] },
+  { id: "scope", kind: "order", tab: "2. Use the microscope", short: "Microscope<br>steps",
+    title: "Use the microscope", ask: "I’ve got my slide of onion cells. How do I get them in focus?",
+    thanks: "I can see the cells! Could you write it all out for me, so I can revise from it?",
+    steps: [
+      ["Turn to the lowest power objective lens", "Low power shows more of the slide, so the cells are easier to find."],
+      ["Switch on the light", "Light has to shine up through the cells for you to see them."],
+      ["Put the slide on the stage and hold it with the stage clip", "The stage clip stops the slide moving. Line the onion up over the hole."],
+      ["Look from the side and raise the stage to its highest position", "Watching from the side stops the lens hitting the slide."],
+      ["Look through the eyepiece and use the coarse focus until you see the cells", "Turn it so the stage moves away from the lens, so you can’t crack the slide."],
+      ["Use the fine focus to make the image sharp", "The fine focus makes very small adjustments."]
+    ],
+    after: { 4: [1, 3], 5: [2, 4], 6: [5] },
+    know: "The lens and slide steps can be swapped, and the light can go on at any point before you look through the eyepiece. Those orders are marked right too. The slide must be in place before you raise the stage, so you can see the gap between it and the lens." },
+  { id: "para", kind: "para", tab: "3. Fill in the gaps", short: "Fill in<br>the gaps",
+    title: "Write it out for " + FRIEND, ask: "Can you finish these notes for me? Some of the key words are missing.",
+    thanks: "Perfect, I’ll revise from this. Thanks for all your help!",
+    /* [square brackets] mark the words to drag in. Use each word once. */
+    text: [
+      "Snap a piece of onion in half. Use [forceps] to peel off a thin inner layer. Lay it flat in a drop of water on a glass [slide]. Add two drops of [" + STAIN + "] to stain the cells. Slowly lower a [cover slip] on top, at an angle, so that no [air bubbles] get trapped.",
+      "Turn the microscope to its lowest power [objective lens] and switch on the [light]. Put your onion sample on the [stage] and hold it still with the [stage clip]. Look from the side and raise the sample to its highest position. Then look through the [eyepiece] and turn the [coarse focus] until you can see the cells. Finally, make small adjustments with the [fine focus] until the image is sharp."
+    ] }
+];
+/* ================== END OF THE CONTENT ================== */
+
+(function(){
+"use strict";
+var WIDGET_ID = "onion-cell-practical";
+var TITLE = "Onion cell practical";
+
+/* Every part is boxes (a, b, c...) plus labels to put in them. */
+PARTS.forEach(function(p){
+  if (p.kind === "order") p.answers = p.steps.map(function(s){ return s[0]; });
+  else p.answers = p.text.join(" ").match(/\[[^\]]+\]/g).map(function(w){ return w.slice(1, -1); });
+  p.valid = p.after ? validOrders(p) : [p.answers];
+});
+function validOrders(p){
+  var out = [], n = p.answers.length;
+  (function go(done){
+    if (done.length === n){ out.push(done.map(function(i){ return p.answers[i - 1]; })); return; }
+    for (var i = 1; i <= n; i++)
+      if (done.indexOf(i) < 0 && (p.after[i] || []).every(function(b){ return done.indexOf(b) >= 0; })) go(done.concat(i));
+  })([]);
+  return out;
+}
+
+var state = {
+  part: 0, bank: [], placed: {}, checks: 0, last: null, wonDate: null, sel: null,
+  theme: lsGet("mcq_theme") || "light",
+  fontSize: lsGet("mcq_fontsize") || "normal",
+  consent: lsGet("mcq_consent") === "1"
+};
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function part(){ return PARTS[state.part]; }
+function word(n){ return (part().kind === "order" ? "step" : "word") + (n === 1 ? "" : "s"); }
+function unplaced(){
+  var used = {}; Object.keys(state.placed).forEach(function(k){ used[state.placed[k]] = 1; });
+  return state.bank.filter(function(l){ return !used[l]; });
+}
+function allCorrect(){ return !!(state.last && !state.last.stale && state.last.correct === state.last.total); }
+function shuffle(a){
+  var b = a.slice();
+  do { for (var i = b.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; } }
+  while (b.join("|") === a.join("|"));   // never start in the right order
+  return b;
+}
+
+/* ---------- progress (kept for this browser tab only) ---------- */
+function key(i){ return "onion_progress_" + PARTS[i].id; }
+function saved(i){
+  try { var p = JSON.parse(sessionStorage.getItem(key(i)) || "null");
+    // Ignore progress saved before the wording was changed.
+    if (p && p.bank && p.bank.slice().sort().join("|") === PARTS[i].answers.slice().sort().join("|")) return p; } catch(e){}
+  return null;
+}
+function save(){
+  try { sessionStorage.setItem(key(state.part), JSON.stringify({ bank: state.bank, placed: state.placed, checks: state.checks, last: state.last, wonDate: state.wonDate })); } catch(e){}
+}
+function openPart(i){
+  state.part = i; state.sel = null; state.confirmReset = false;
+  var p = saved(i);
+  if (p){ state.bank = p.bank; state.placed = p.placed; state.checks = p.checks; state.last = p.last; state.wonDate = p.wonDate; }
+  else freshAttempt();
+}
+function freshAttempt(){
+  state.bank = shuffle(part().answers);
+  state.placed = {}; state.checks = 0; state.last = null; state.wonDate = null; state.sel = null;
+  save(); logAttempt("started");
+}
+function resetAll(){
+  PARTS.forEach(function(p, i){ try { sessionStorage.removeItem(key(i)); } catch(e){} });
+  openPart(0);
+}
+
+/* ---------- gold ribbon: every part right on its first check ---------- */
+function wonPart(i){ if (i === state.part) return state.wonDate; var p = saved(i); return p && p.wonDate; }
+function partDone(i){ if (i === state.part) return allCorrect(); var p = saved(i), l = p && p.last; return !!(l && !l.stale && l.correct === l.total); }
+function partsWon(){ return PARTS.filter(function(p, i){ return !!wonPart(i); }).length; }
+function nextTodo(){ for (var i = 0; i < PARTS.length; i++) if (!partDone(i)) return i; return -1; }
+function ribbonDate(){
+  var best = null;
+  for (var i = 0; i < PARTS.length; i++){ var d = wonPart(i); if (!d) return null; if (!best || d > best) best = d; }
+  return best;
+}
+
+/* ---------- logging (same consent-gated worker as the quizzes) ---------- */
+var LOG_ENDPOINT = "https://mcq-logger.andrewspero.workers.dev";
+var attemptId = null;
+function uid(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
+function visitorId(){ var id = lsGet("mcq_visitor_id"); if (!id){ id = uid(); lsSet("mcq_visitor_id", id); } return id; }
+function logAttempt(status, score){
+  if (!state.consent) return;
+  if (status === "started") attemptId = uid();
+  if (!attemptId) return;
+  try {
+    fetch(LOG_ENDPOINT, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({
+      attempt_id: attemptId, visitor_id: visitorId(), quiz_id: WIDGET_ID + "-" + part().id,
+      quiz_title: TITLE + ": " + part().title, status: status,
+      score: status === "completed" ? score : null, total_questions: part().answers.length
+    }) }).catch(function(){});
+  } catch(e){}
+}
+
+/* ---------- moving labels ---------- */
+// from / to: "bank" or a box number.
+function move(label, from, to){
+  if (allCorrect() || from === to) return;
+  if (to === "bank") delete state.placed[from];
+  else {
+    var occupant = state.placed[to];
+    if (from !== "bank") delete state.placed[from];
+    state.placed[to] = label;
+    if (occupant && from !== "bank") state.placed[from] = occupant;   // swap
+  }
+  state.sel = null;
+  if (state.last) state.last.stale = true;
+  save(); render();
+}
+function checkLabels(){
+  var p = part(), total = p.answers.length, n = 0;
+  p.valid.forEach(function(order){   // closest order that would be marked right
+    var m = order.filter(function(a, i){ return state.placed[i] === a; }).length;
+    if (m > n) n = m;
+  });
+  state.checks++;
+  state.last = { correct: n, total: total, stale: false };
+  state.sel = null;
+  if (state.checks === 1){
+    logAttempt("completed", n);
+    if (n === total) state.wonDate = new Date().toISOString();
+  }
+  save(); render();
+  var r = document.getElementById("result"); if (r && r.scrollIntoView) r.scrollIntoView({ block:"nearest", behavior:"smooth" });
+}
+
+/* ---------- render ---------- */
+var app = document.getElementById("app");
+function themeIcon(){ return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path></svg>'; }
+function face(happy){
+  return '<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#9CC9F0"/><path d="M8 42c2-9 9-11 16-11s14 2 16 11a24 24 0 0 1-32 0z" fill="#2F6F5E"/>' +
+    '<circle cx="24" cy="21" r="11" fill="#E8B58E"/><path d="M12.500 21c-1-9 5-14 12-14 6 0 12 4 11 13-3-1-5-3-6-6-4 4-11 5-17 7z" fill="#4A2F22"/>' +
+    '<circle cx="20" cy="22" r="1.500" fill="#2B2320"/><circle cx="28.500" cy="22" r="1.500" fill="#2B2320"/>' +
+    (happy ? '<path d="M19.500 26c2 3 7 3 9 0" ' : '<path d="M21 27.500c2-1.300 4.500-1.300 6.500 0" ') + 'fill="none" stroke="#2B2320" stroke-width="1.500" stroke-linecap="round"/></svg>';
+}
+function bubble(text, happy){ return '<div class="msg">' + face(happy) + '<div class="bubble"><b>' + FRIEND + '</b>' + esc(text) + '</div></div>'; }
+function chip(label, from){
+  var sel = state.sel && state.sel.label === label;
+  return '<button class="chip' + (part().kind === "order" ? ' step' : '') + (sel ? ' sel' : '') + (allCorrect() ? ' locked' : '') + '" data-label="' + esc(label) + '" data-from="' + from + '"' +
+    (allCorrect() ? ' disabled' : '') + ' aria-label="' + esc(label) + (from === "bank" ? '' : ' (placed)') + (sel ? ', picked up' : '') + '">' + esc(label) + '</button>';
+}
+function box(i, cls, name){
+  var lab = state.placed[i];
+  return '<span class="' + cls + (lab ? ' filled' : ' empty') + (state.sel && !lab ? ' want' : '') + '" data-zone="' + i + '"' +
+    (lab ? '' : ' role="button" tabindex="0" aria-label="' + name + ', empty"') + '>' + (lab ? chip(lab, i) : '') + '</span>';
+}
+function orderHtml(){
+  var p = part(), why = {}, locked = allCorrect();
+  p.steps.forEach(function(s){ why[s[0]] = s[1]; });
+  return '<ol class="slots">' + p.answers.map(function(a, i){
+    var lab = state.placed[i];
+    return '<li><span class="num' + (locked ? ' ok' : '') + '" aria-hidden="true">' + (i + 1) + '</span>' +
+      (locked ? '<div class="done-step"><b>' + esc(lab) + '</b><span>' + esc(why[lab]) + '</span></div>' : box(i, "slot", "Step " + (i + 1))) + '</li>';
+  }).join("") + '</ol>' + (locked && p.know ? '<p class="know"><strong>Good to know:</strong> ' + esc(p.know) + '</p>' : '');
+}
+function paraHtml(){
+  var n = -1;
+  return '<div class="para">' + part().text.map(function(t){
+    return '<p>' + t.split(/(\[[^\]]+\][.,]?)/).map(function(bit){
+      if (bit.charAt(0) !== "[") return esc(bit);
+      n++; return '<span class="nb">' + box(n, "gap", "Gap " + (n + 1)) + bit.replace(/^\[[^\]]+\]/, "") + '</span>';   // keep the full stop with its box
+    }).join("") + '</p>';
+  }).join("") + '</div>';
+}
+function tracker(){
+  var dots = PARTS.map(function(p, i){
+    var w = !!wonPart(i);
+    return '<li class="tk' + (w ? ' won' : '') + (i === state.part ? ' here' : '') + '"><span class="tk-dot" aria-hidden="true">' + (w ? '✓' : '') + '</span>' +
+      '<span class="tk-lab">' + p.short + '</span><span class="sr-only">' + (w ? ' done' : ' not done yet') + '</span></li>';
+  }).join("");
+  return '<div class="tracker"><div class="tk-head">Gold ribbon tracker <span class="tk-count">' + partsWon() + ' / ' + PARTS.length + '</span></div>' +
+    '<ol class="tk-list">' + dots + '</ol><p class="tk-note">Get every part right on its first check to win the gold ribbon.</p></div>';
+}
+function nextBtn(){
+  var i = nextTodo(); if (i < 0) return '';
+  return '<div class="actions"><button class="btn-primary" data-action="part" data-part="' + i + '">Next: ' + esc(PARTS[i].tab.replace(/^\d\. /, "").toLowerCase()) + ' →</button></div>';
+}
+function resultHtml(){
+  var r = state.last; if (!r) return '';
+  var wrong = r.total - r.correct;
+  if (r.stale) return '<div class="result stale" id="result"><div class="score">' + r.correct + '<small> / ' + r.total + '</small></div><p>Your last check. You’ve moved ' + word(2) + ' since then, so check again when you’re ready.</p></div>';
+  if (wrong) return '<div class="result" id="result" role="status"><div class="score">' + r.correct + '<small> / ' + r.total + ' correct</small></div>' +
+    '<p>' + (r.correct === 0 ? 'None of the ' + word(2) + ' are in the right place yet.' : (wrong === 1 ? 'One ' + word(1) + ' is in the wrong place.' : wrong + ' ' + word(2) + ' are in the wrong place.')) +
+    ' Work out which, move them, then check again.</p></div>';
+  var won = ribbonDate(), msg;
+  if (won) msg = '<strong>All correct first time!</strong> You got every part right first time, so you’ve won the gold ribbon.';
+  else if (state.wonDate) msg = '<strong>All correct first time!</strong> That’s ' + partsWon() + ' of ' + PARTS.length + ' parts towards the gold ribbon.';
+  else msg = '<strong>All correct!</strong> It took you ' + state.checks + ' checks. To win the gold ribbon you need every part right on its first check. Press Reset progress if you want another go at it.';
+  return '<div class="result allright" id="result" role="status"><div class="score">' + r.total + '<small> / ' + r.total + ' correct</small></div><p>' + msg + '</p>' +
+    (won ? '<div class="ribbon-wrap"><canvas id="badgeCanvas" style="display:none" aria-hidden="true"></canvas>' +
+      '<img id="badgeImg" class="badge-img" alt="Gold ribbon for getting every part of the onion cell practical right first time">' +
+      '<div class="badge-actions"><button class="badge-act" data-action="dl">' + dlIcon() + 'Download</button><button class="badge-act" data-action="copy">' + copyIcon() + 'Copy</button></div>' +
+      '<p class="badge-msg" id="badgeMsg"></p></div>' : '') + nextBtn() + '</div>';
+}
+function render(){
+  document.body.setAttribute("data-theme", state.theme);
+  document.body.setAttribute("data-fontsize", state.fontSize);
+  var p = part(), locked = allCorrect(), order = p.kind === "order", left = unplaced(), total = p.answers.length;
+  app.className = window.innerWidth >= 820 && !locked ? "wide" : "";
+  app.innerHTML = '<div class="hdr"><span class="hdr-title">' + TITLE + '</span><div class="hdr-controls">' +
+    '<button class="icon-btn" data-action="fontsize" aria-label="Change text size (currently ' + state.fontSize + ')"><span style="font-size:10px;">A</span><span style="font-size:15px;margin-left:1px;">A</span></button>' +
+    '<button class="icon-btn" data-action="theme" aria-label="Change colour theme">' + themeIcon() + '</button></div></div>' +
+    '<div class="body"><div class="eyebrow">Required practical: microscopy</div><h1>Help ' + FRIEND + ' catch up</h1>' +
+    '<p class="sub">' + FRIEND + ' is in your class but missed last lesson, and needs your help to look at onion cells under a light microscope.</p>' +
+    '<div class="part-switch" role="group" aria-label="Choose a part">' + PARTS.map(function(q, i){
+      return '<button data-action="part" data-part="' + i + '"' + (i === state.part ? ' aria-current="true"' : '') + '>' + q.tab + (partDone(i) ? ' ✓' : '') + '</button>'; }).join("") + '</div>' +
+    bubble(locked ? p.thanks : p.ask, locked) +
+    '<h2>' + esc(p.title) + '</h2><p class="task-sub">' + (locked ? (order ? 'Here are the steps in order, and why each one matters.' : 'Here are the finished notes.') :
+      order ? 'Put the steps in the correct order. Drag each step to a number, or tap a step and then tap a number.' :
+              'Drag each key word into the right gap, or tap a word and then tap a gap.') + '</p>' +
+    '<div class="work"><div class="panel">' + (order ? orderHtml() : paraHtml()) + '</div>' +
+    (locked ? '' : '<div><div class="bank-label">' + (order ? 'Steps (mixed up)' : 'Key words') + '</div><div class="bank' + (order ? ' steps' : '') + '" data-zone="bank">' +
+      (left.length ? left.map(function(l){ return chip(l, "bank"); }).join("") : '<span class="bank-empty">All ' + word(2) + ' placed. Drag one onto another to swap them, or back here to take it off.</span>') + '</div></div>') + '</div>' +
+    resultHtml() + tracker() + '<div class="actions">' +
+    (locked ? '' : '<button class="btn-primary" data-action="check"' + (left.length ? ' disabled' : '') + '>Check my ' + (order ? 'order' : 'words') + '</button>') +
+    '<button class="btn-secondary" data-action="askreset"' + (state.confirmReset ? ' aria-expanded="true"' : '') + '>' + resetIcon() + 'Reset progress</button></div>' +
+    (state.confirmReset ? '<div class="reset-warn" role="alertdialog" aria-labelledby="rwT"><p id="rwT"><strong>Reset all your progress?</strong> This clears all three parts' + (ribbonDate() ? ', including your gold ribbon' : '') + '.</p>' +
+      '<div class="actions"><button class="btn-danger" data-action="doreset">Yes, reset</button><button class="btn-secondary" data-action="cancelreset">Cancel</button></div></div>' : '') +
+    (!locked && left.length ? '<p class="hint">Place all ' + total + ' ' + word(2) + ' to check them (' + left.length + ' to go).</p>' : '') +
+    '<div class="consent-row"><input type="checkbox" id="consentBox" data-action="consent"' + (state.consent ? ' checked' : '') + '>' +
+    '<label for="consentBox">Help improve gcsecs.com — share anonymous usage stats (no personal data, no cookies used for ads)</label></div></div>';
+  var c = document.getElementById("badgeCanvas");
+  if (c){ drawRibbon(c, TITLE, ribbonDate()); document.getElementById("badgeImg").src = c.toDataURL("image/png"); }
+  postHeight();
+}
+function resetIcon(){ return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"></path></svg>'; }
+function dlIcon(){ return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'; }
+function copyIcon(){ return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>'; }
+
+/* ---------- gold ribbon picture (same medal as the other widgets) ---------- */
+function drawRibbon(canvas, title, iso){
+  var W = 640, H = 420, DPR = 2;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  var cx = W / 2, cy = 148, r = 96;
+  function tail(sign){
+    var tb = cy + r + 112;
+    ctx.beginPath(); ctx.moveTo(cx + sign*14, cy + r - 22); ctx.lineTo(cx + sign*62, tb); ctx.lineTo(cx + sign*34, tb); ctx.lineTo(cx + sign*2, cy + r - 4); ctx.closePath();
+    var g = ctx.createLinearGradient(cx, cy, cx + sign*62, tb); g.addColorStop(0, "#E4AE33"); g.addColorStop(1, "#A9750E"); ctx.fillStyle = g; ctx.fill();
+  }
+  tail(-1); tail(1);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  var mg = ctx.createRadialGradient(cx - r*.35, cy - r*.4, r*.1, cx, cy, r);
+  mg.addColorStop(0, "#FFF7DE"); mg.addColorStop(.45, "#FFD966"); mg.addColorStop(.8, "#E3AC1C"); mg.addColorStop(1, "#B9860E");
+  ctx.fillStyle = mg; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = "#8A6407"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r - 12, 0, Math.PI*2); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.stroke();
+  drawStar(ctx, cx, cy - 44, 8, 20, 5, "#FFFDF2", "#9C6F08");
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "700 21px 'Space Mono', monospace"; ctx.fillStyle = "#5C3F04"; ctx.fillText("GCSECS.COM", cx, cy + 4);
+  ctx.font = "700 20px 'Space Mono', monospace"; ctx.fillStyle = "#6B4A05"; ctx.fillText("1ST TIME", cx, cy + 40);
+  var bx0 = 56, bx1 = W - 56, by0 = 284, by1 = 350, notch = 22, bmid = (by0 + by1) / 2;
+  ctx.beginPath(); ctx.moveTo(bx0 + notch, by0); ctx.lineTo(bx1 - notch, by0); ctx.lineTo(bx1, bmid); ctx.lineTo(bx1 - notch, by1); ctx.lineTo(bx0 + notch, by1); ctx.lineTo(bx0, bmid); ctx.closePath();
+  var bg = ctx.createLinearGradient(0, by0, 0, by1); bg.addColorStop(0, "#F3C346"); bg.addColorStop(1, "#C9971C");
+  ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#8A6407"; ctx.stroke();
+  var maxW = (bx1 - notch) - (bx0 + notch) - 28, size = 25;
+  do { ctx.font = "700 " + size + "px 'Space Mono', monospace"; size--; } while (ctx.measureText(title).width > maxW && size > 12);
+  ctx.fillStyle = "#3E2A00"; ctx.fillText(title, cx, bmid + 1);
+  ctx.font = "600 12px 'Space Mono', monospace"; ctx.fillStyle = "#8A6407"; ctx.fillText("S T E P S   +   K E Y W O R D S", cx, by1 + 24);
+  if (iso){ ctx.font = "700 20px 'Space Mono', monospace"; ctx.fillStyle = "#6B4A05"; ctx.fillText(longDate(iso), cx, by1 + 52); }
+}
+function drawStar(ctx, cx, cy, ir, or, n, fill, stroke){
+  ctx.save(); ctx.beginPath();
+  for (var i = 0; i < n*2; i++){ var rr = i % 2 ? ir : or, a = Math.PI / n * i - Math.PI/2; var x = cx + Math.cos(a)*rr, y = cy + Math.sin(a)*rr; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = stroke; ctx.stroke(); ctx.restore();
+}
+function longDate(iso){ var d = new Date(iso); return d.getDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()] + " " + d.getFullYear(); }
+function isoDay(iso){ var d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function badgeMsg(t){ var m = document.getElementById("badgeMsg"); if (!m) return; m.textContent = t; clearTimeout(badgeMsg.t); badgeMsg.t = setTimeout(function(){ if (m.isConnected) m.textContent = ""; }, 5000); }
+function downloadBadge(){
+  var c = document.getElementById("badgeCanvas"); if (!c) return;
+  var a = document.createElement("a"); a.download = "gcsecs-" + WIDGET_ID + "-ribbon-" + isoDay(ribbonDate()) + ".png"; a.href = c.toDataURL("image/png");
+  document.body.appendChild(a); a.click(); a.remove(); badgeMsg("Ribbon downloaded");
+}
+function copyFallback(){ var touch = window.matchMedia && matchMedia("(hover:none)").matches; badgeMsg(touch ? "Couldn’t copy here. Press and hold the ribbon, then choose Copy." : "Couldn’t copy here. Right-click the ribbon and choose Copy image."); }
+function copyBadge(){
+  var c = document.getElementById("badgeCanvas"); if (!c) return;
+  if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)){ copyFallback(); return; }
+  var blob = new Promise(function(res, rej){ c.toBlob(function(b){ b ? res(b) : rej(new Error("no image")); }, "image/png"); });
+  try { navigator.clipboard.write([ new ClipboardItem({ "image/png": blob }) ]).then(function(){ badgeMsg("Copied! Paste it anywhere with Ctrl+V (⌘V on a Mac)"); }).catch(copyFallback); } catch(e){ copyFallback(); }
+}
+
+/* ---------- clicks (also keyboard Enter/Space on buttons) ---------- */
+var suppressClick = false;
+function focusOn(sel){ var el = app.querySelector(sel); if (el) el.focus(); }
+app.addEventListener("click", function(e){
+  if (suppressClick){ suppressClick = false; return; }
+  var ch = e.target.closest(".chip");
+  if (ch){ if (!ch.disabled) tapChip(ch.getAttribute("data-label"), ch.getAttribute("data-from")); return; }
+  var zone = e.target.closest("[data-zone]");
+  if (zone && state.sel){ move(state.sel.label, state.sel.from, zone.getAttribute("data-zone")); focusOn(".bank .chip"); return; }
+  var el = e.target.closest("[data-action]"); if (!el) return;
+  var a = el.getAttribute("data-action");
+  if (a === "part"){ openPart(+el.getAttribute("data-part")); render(); app.querySelector(".part-switch").scrollIntoView({ block:"start" }); focusOn('.part-switch [aria-current]'); }
+  else if (a === "check") checkLabels();
+  else if (a === "askreset"){ state.confirmReset = !state.confirmReset; render(); focusOn(".btn-danger"); }
+  else if (a === "cancelreset"){ state.confirmReset = false; render(); focusOn('[data-action="askreset"]'); }
+  else if (a === "doreset"){ resetAll(); render(); app.querySelector("h1").scrollIntoView({ block:"start" }); }
+  else if (a === "theme"){ var t = ["light","dark","accessible","ocean","forest","plum"]; state.theme = t[(t.indexOf(state.theme) + 1) % t.length]; lsSet("mcq_theme", state.theme); render(); focusOn('[data-action="theme"]'); }
+  else if (a === "fontsize"){ var f = ["normal","larger","largest"]; state.fontSize = f[(f.indexOf(state.fontSize) + 1) % f.length]; lsSet("mcq_fontsize", state.fontSize); render(); focusOn('[data-action="fontsize"]'); }
+  else if (a === "consent"){ state.consent = el.checked; lsSet("mcq_consent", state.consent ? "1" : "0"); }
+  else if (a === "dl") downloadBadge();
+  else if (a === "copy") copyBadge();
+});
+app.addEventListener("keydown", function(e){
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-zone]")){ e.preventDefault(); e.target.click(); }
+});
+function tapChip(label, from){
+  if (state.sel && state.sel.label === label){ state.sel = null; render(); return; }
+  // A label is already picked up and this one sits in a box: put the picked one there (swapping).
+  if (state.sel && from !== "bank"){ move(state.sel.label, state.sel.from, from); return; }
+  state.sel = { label: label, from: from }; render(); focusOn(".chip.sel");
+}
+
+/* ---------- dragging (mouse, pen and touch via pointer events) ---------- */
+var drag = null;
+app.addEventListener("pointerdown", function(e){
+  var chip = e.target.closest(".chip");
+  if (!chip || chip.disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
+  drag = { chip: chip, label: chip.getAttribute("data-label"), from: chip.getAttribute("data-from"), x: e.clientX, y: e.clientY, id: e.pointerId, on: false, clone: null, over: null };
+});
+document.addEventListener("pointermove", function(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.on){
+    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+    drag.on = true;
+    var r = drag.chip.getBoundingClientRect();
+    var c = drag.chip.cloneNode(true); c.classList.add("drag-clone"); c.classList.remove("sel");
+    c.style.width = r.width + "px"; c.style.minHeight = r.height + "px";
+    document.body.appendChild(c); drag.clone = c;
+    drag.chip.classList.add("ghost");
+  }
+  e.preventDefault();
+  drag.clone.style.left = e.clientX + "px"; drag.clone.style.top = e.clientY + "px";
+  var t = document.elementFromPoint(e.clientX, e.clientY);
+  var over = t && t.closest ? t.closest("[data-zone]") : null;
+  if (over !== drag.over){
+    if (drag.over) drag.over.classList.remove("hot");
+    if (over) over.classList.add("hot");
+    drag.over = over;
+  }
+  autoScroll(e.clientY);
+}, { passive: false });
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  var d = drag; drag = null;
+  if (!d.on) return;           // a plain tap: the click handler deals with it
+  suppressClick = true; setTimeout(function(){ suppressClick = false; }, 0);
+  if (d.clone) d.clone.remove();
+  d.chip.classList.remove("ghost");
+  if (d.over) d.over.classList.remove("hot");
+  if (e.type === "pointerup" && d.over) move(d.label, d.from, d.over.getAttribute("data-zone"));
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+// Stop the page scrolling under a finger that is dragging a label.
+document.addEventListener("touchmove", function(e){ if (drag && drag.on) e.preventDefault(); }, { passive: false });
+function autoScroll(y){
+  var edge = 40, h = window.innerHeight;
+  if (y < edge) window.scrollBy(0, -12); else if (y > h - edge) window.scrollBy(0, 12);
+}
+
+/* ---------- same settings across widgets on one page ---------- */
+window.addEventListener("storage", function(e){
+  if (e.key === "mcq_theme" && e.newValue){ state.theme = e.newValue; render(); }
+  if (e.key === "mcq_fontsize" && e.newValue){ state.fontSize = e.newValue; render(); }
+  if (e.key === "mcq_consent"){ state.consent = e.newValue === "1"; render(); }
+});
+
+/* ---------- iframe auto-height ---------- */
+var lastH = 0;
+function postHeight(){
+  requestAnimationFrame(function(){
+    var h = document.body.scrollHeight;
+    if (h !== lastH){ lastH = h; try { window.parent.postMessage({ mcqWidgetHeight: h }, "*"); } catch(e){} }
+  });
+}
+if (window.ResizeObserver) new ResizeObserver(postHeight).observe(document.body);
+var lastWide = window.innerWidth >= 820, rt = null;
+window.addEventListener("resize", function(){
+  clearTimeout(rt);
+  rt = setTimeout(function(){ var w = window.innerWidth >= 820; if (w !== lastWide && !drag){ lastWide = w; render(); } }, 150);
+});
+
+var first = -1; for (var pi = 0; pi < PARTS.length && first < 0; pi++){ var sv = saved(pi), sl = sv && sv.last; if (!(sl && !sl.stale && sl.correct === sl.total)) first = pi; }   // open on the first part not finished yet
+openPart(first < 0 ? 0 : first);
+render();
+})();
+</script>
+</body>
+</html>
