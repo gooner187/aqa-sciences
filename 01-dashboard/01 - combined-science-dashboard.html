@@ -373,7 +373,7 @@ var EXAM = {
   "4.1.1.2": [["Animal and plant cells", bio(F4112, "10 - 4.1.1.2-animal-plant-cells.html"), 10, 25]],
   "4.1.1.3": [["Cell specialisation", bio(F4113, "05 - 4.1.1.3-cell-specialisation.html"), 10, 25]],
   "4.1.1.4": [["Cell differentiation", bio(F4114, "04 - 4.1.1.4-cell-differentiation.html"), 10, 25]],
-  "4.1.1.5": [["Microscopy", bio(F4115, "07 - 4.1.1.5-microscopy.html"), 10, 25]]
+  "4.1.1.5": [["Microscopy", bio(F4115, "08 - 4.1.1.5-microscopy.html"), 10, 25]]
 };
 function examList(code) { return (EXAM[code] || []).filter(function (x) { return x[1]; }); }
 
@@ -409,7 +409,8 @@ var QUIZZES = {
   "4.1.1.5": [["Label the microscope", bio(F4115, "01 - microscope-labelling.html")],
               ["Onion cell practical: help a classmate", bio(F4115, "03 - onion-cell-practical.html")],
               ["Converting units", bio(F4115, "05 - unit-conversions.html")],
-              ["Light vs electron microscope", bio(F4115, "06 - light-vs-electron.html")]],
+              ["Magnification calculations", bio(F4115, "06 - magnification-calculations.html")],
+              ["Light vs electron microscope", bio(F4115, "07 - light-vs-electron.html")]],
   "4.1.2.1": "", "4.1.2.2": "", "4.1.2.3": "",
   "4.1.3.1": "", "4.1.3.2": "", "4.1.3.3": "",
   "4.1": "",  /* whole-topic quiz */
@@ -810,7 +811,8 @@ var QUIZ_KIND = {   // optional second line under a quiz button, by quiz name (f
   "Plant cell": "Label the diagram", "Plant cells: name the part": "Name the part from its job", "Plant cell: find the label": "Find the label",
   "Animal or plant? (timed sort)": "Timed sort", "Estimating size": "Estimate the size", "Label the microscope": "Drag and drop",
   "Onion cell practical: help a classmate": "Order the steps, fill the gaps",
-  "Converting units": "mm, µm, nm and standard form", "Light vs electron microscope": "Tap the right microscope"
+  "Converting units": "mm, µm, nm and standard form", "Light vs electron microscope": "Tap the right microscope",
+  "Magnification calculations": "Use and rearrange the formula"
 };
 function zItems(list, icon, zc, player, label, kinds) {
   var grid = el("div", { class: "zgrid" });
