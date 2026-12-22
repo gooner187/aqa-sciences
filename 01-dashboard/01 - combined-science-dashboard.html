@@ -273,6 +273,34 @@ h1{font-size:clamp(19px,2vw,27px);margin:0;display:flex;align-items:center;gap:1
 @media(max-width:600px){.zlong{display:none}}
 .zsign.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .zsoon{color:var(--text-muted);font-size:14px;margin:0}
+
+/* ===== Sub-topic page tabs: Know it / Learn it / Test it (andy chose tabs B, 22 Dec 2026) ===== */
+.ztabs2{display:flex;gap:6px;align-items:flex-end;padding:0 6px;position:relative;z-index:1}
+.ztabs2 button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);cursor:pointer;
+  background:var(--soft);border:2px solid var(--line);border-bottom:0;border-top:5px solid var(--zc);border-radius:14px 14px 0 0;padding:9px 12px 11px;margin-bottom:-2px;opacity:.85;transition:opacity .15s,transform .15s}
+.ztabs2 button:hover{opacity:1}
+.ztabs2 button b{display:block;font-size:16px;color:var(--title)}
+.ztabs2 button .s{display:block;font-size:12px;color:var(--text-muted);font-weight:600}
+.ztabs2 button[aria-selected="true"]{opacity:1;background:var(--panel);border-color:var(--zc);border-top-width:7px;padding-bottom:13px;box-shadow:0 -3px 8px rgba(0,0,0,.06)}
+.ztabs2 button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--panel)}
+.ztabs2 button{position:relative}
+.ztabs2 .z1{--zc:var(--z1)}.ztabs2 .z2{--zc:var(--z2)}.ztabs2 .z3{--zc:var(--z3)}
+.ztabs2 .x{margin-left:auto;font-size:12px;font-weight:800;color:var(--text-muted);white-space:nowrap}
+.ztabs2 button[aria-selected="true"] .x{color:var(--title)}
+:root:not(.no-motion) .ztabs2.flash button.z1 .zn{animation:tabflash .5s ease-in-out 3 .3s}
+.ztabs2.flash button.z1{border-color:#ffc51c;border-top-color:var(--z1);opacity:1}
+@keyframes tabflash{0%,100%{transform:none;box-shadow:none}50%{transform:scale(1.25);box-shadow:0 0 0 5px #ffc51c}}
+.zpanel2{background:var(--panel);border:2px solid var(--zc);border-radius:14px;padding:14px 16px;--zc:var(--line)}
+.zpanel2.z1{--zc:var(--z1)}.zpanel2.z2{--zc:var(--z2)}.zpanel2.z3{--zc:var(--z3)}
+.zpanel2 .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.zpanel2 .ph h3{margin:0;font-size:18px;color:var(--title)}
+.zpanel2 .ph .why{font-size:13px;color:var(--text-muted);font-weight:600}
+.zpanel2 .note{font-size:12.5px;color:var(--text-muted);margin:10px 0 0}
+.zpanel2 .spec-box li{margin:3px 0;line-height:1.5}
+.zpanel2 .spec-box{border:0;padding:0;margin:0;background:none;box-shadow:none}
+.zpanel2.closed{padding:12px 16px;border-color:var(--line);border-style:dashed}
+.zpanel2.closed p{margin:0;color:var(--text-muted);font-size:14px;font-weight:600}
+@media(max-width:700px){.ztabs2{gap:4px;padding:0 2px}.ztabs2 button{flex-direction:column;align-items:center;text-align:center;gap:3px;padding:7px 4px 9px}.ztabs2 button .s,.ztabs2 .x{display:none}.ztabs2 button b{font-size:14px}.zpanel2{padding:12px}}
 </style>
 </head>
 <body>
@@ -805,6 +833,38 @@ function zoneLayout(s, know) {
   });
   return el("div", {}, [sign].concat(secs.map(function (x) { return x[0]; })));
 }
+// Browser-style tabs. Know it is open on arrival (TAB_START "closed" = all closed with Know it flashing). Tap the open tab again to close it.
+var TAB_START = "know";
+function tabLayout(s, know) {
+  var learn = (LEARN[s.code] || []).filter(function (l) { return l[1]; }), quiz = quizList(s.code);
+  var qN = quiz.length ? quiz.length + (quiz.length === 1 ? " quiz" : " quizzes") : "", lN = learn.length + (learn.length === 1 ? " explorer" : " explorers");
+  var tabs = [{ id: "know", z: "z1", t: "Know it", sub: s.know.length + " key points from the spec", why: "What you need to know",
+    body: el("div", { class: "spec-box" }, [know, el("p", { class: "note", text: "Summarised from the AQA 8464 specification." })]) }];
+  if (learn.length) { var lp = el("div", { class: "zplayer" });
+    tabs.push({ id: "learn", z: "z2", t: "Learn it", sub: lN + " to explore", why: "Explore the ideas before you test yourself", body: el("div", {}, [zItems(learn, "🔭", "--z2", lp, "Interactive explorer"), lp]) }); }
+  var qp = el("div", { class: "zplayer" });
+  tabs.push({ id: "test", z: "z3", t: "Test it", sub: qN ? qN + " to remember the facts" : "Quizzes coming soon", why: "Quizzes to help you remember the facts",
+    body: quiz.length ? el("div", {}, [zItems(quiz, "🧠", "--z3", qp, "Quiz", QUIZ_KIND), qp]) : el("p", { class: "zsoon", text: "🚧 Quizzes on " + s.name + " are coming soon." }) });
+  var bar = el("div", { class: "ztabs2", role: "tablist", "aria-label": "Know it, Learn it, Test it" });
+  var panel = el("div", { class: "zpanel2", role: "tabpanel" });
+  var cur = null;
+  function show(i) {
+    bar.classList.remove("flash");
+    cur = (cur === i) ? null : i;   // tap the open tab again to close it
+    [].forEach.call(bar.children, function (b, j) { b.setAttribute("aria-selected", j === cur ? "true" : "false"); b.querySelector(".x").textContent = j === cur ? "Hide ▲" : "Show ▼"; });
+    panel.innerHTML = "";
+    if (cur === null) { panel.className = "zpanel2 closed"; panel.appendChild(el("p", { text: "Pick a tab above: start with Know it, then Learn it, then Test it." })); return; }
+    var t = tabs[cur];
+    panel.className = "zpanel2 " + t.z;
+    panel.append(el("div", { class: "ph" }, [el("span", { class: "zn " + t.z, text: String(cur + 1) }), el("h3", { text: t.t }), el("span", { class: "why", text: t.why }), t.id === "know" ? el("span", { class: "pill p2", text: "Spec" }) : null]), t.body);
+  }
+  tabs.forEach(function (t, i) {
+    bar.appendChild(el("button", { class: t.z, type: "button", role: "tab", "aria-selected": "false", onclick: function () { show(i); } },
+      [el("span", { class: "zn " + t.z, text: String(i + 1) }), el("span", { style: "min-width:0" }, [el("b", { text: t.t }), el("span", { class: "s", text: t.sub })]), el("span", { class: "x" })]));
+  });
+  if (TAB_START === "know") show(0); else { cur = 0; show(0); bar.classList.add("flash"); }
+  return el("div", { class: "ztabwrap" }, [bar, panel]);
+}
 function renderSub(topic, code) {
   var crumbsBase = [["Science", "home"], ["Biology", "biology"], [topic.code + " " + topic.name, "biology/" + topic.code]];
   if (code === topic.code) {   // whole-topic quiz
@@ -831,7 +891,7 @@ function renderSub(topic, code) {
     topbar(crumbsBase.concat([[s.code + " " + s.name]]), "biology/" + topic.code),
     el("h2", { class: "lg-title", text: s.icon + " " + s.code + " " + s.name }),
     tags.childNodes.length ? tags : null,
-    zoneLayout(s, know),
+    tabLayout(s, know),
     jump
   );
 }
