@@ -365,11 +365,11 @@ var F4114 = "4.1.1 Cell structure/4.1.1.4 Cell differentiation";
 /* EXAM: exam style question papers, the 4th tab on a sub-topic page.
    spec number -> [[name, url, number of questions, total marks]].
    TO ADD A PAPER: add one line here, e.g.
-     "4.1.1.1": [["Eukaryotes and prokaryotes", bio(F4111, "NN - file-name.html"), 10, 25]],
+     "4.1.1.1": [["Eukaryotes and prokaryotes", bio(F4111, "NN - 4.1.1.1-topic-name.html"), 10, 25]],
    A spec number with no line (or an empty address) shows no tab. */
 var EXAM = {
-  "4.1.1.1": [["Eukaryotes and prokaryotes", bio(F4111, "08 - eukaryotes-prokaryotes-exam-questions.html"), 10, 25]],
-  "4.1.1.4": [["Cell differentiation", bio(F4114, "04 - cell-differentiation-exam-questions.html"), 10, 25]]
+  "4.1.1.1": [["Eukaryotes and prokaryotes", bio(F4111, "08 - 4.1.1.1-eukaryotes-prokaryotes.html"), 10, 25]],
+  "4.1.1.4": [["Cell differentiation", bio(F4114, "04 - 4.1.1.4-cell-differentiation.html"), 10, 25]]
 };
 function examList(code) { return (EXAM[code] || []).filter(function (x) { return x[1]; }); }
 
