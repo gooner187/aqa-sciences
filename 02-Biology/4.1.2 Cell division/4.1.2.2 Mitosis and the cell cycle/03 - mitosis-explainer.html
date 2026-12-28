@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitosis and the cell cycle explorer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  body[data-theme="light"]{
+    --pageBg:#F7F5F1; --text:#1F2421; --secondary:#636A78; --mutedLabel:#736E64; --wordmark:#8A8477;
+    --cardBg:#FFFFFF; --cardBorder:#E5E1D8; --badgeBg:#F1EFE9; --badgeText:#636A78;
+    --accent:#3B5BDB; --accentBg:#F5F7FF; --accentBadgeBg:#E8ECFC; --accentText:#3B5BDB;
+    --navDoneBorder:#1F2421; --navDoneText:#1F2421; --navDoneBg:#FFFFFF;
+    --navLockedBg:#EDEAE3; --navLockedText:#B5AF9F;
+    --iconBg:#FFFFFF; --iconBorder:#E5E1D8; --iconColor:#1F2421;
+    --correctBg:#E4F5EC; --correctText:#0F9D6C; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="dark"]{
+    --pageBg:#1B1D1B; --text:#F2F0EA; --secondary:#A9A79E; --mutedLabel:#8C897E; --wordmark:#8C897E;
+    --cardBg:#262825; --cardBorder:#3A3C37; --badgeBg:#33352F; --badgeText:#A9A79E;
+    --accent:#7C93F2; --accentBg:#2A2D45; --accentBadgeBg:#33375C; --accentText:#AAB8FA;
+    --navDoneBorder:#F2F0EA; --navDoneText:#F2F0EA; --navDoneBg:#262825;
+    --navLockedBg:#2E302B; --navLockedText:#65635A;
+    --iconBg:#262825; --iconBorder:#3A3C37; --iconColor:#F2F0EA;
+    --correctBg:#1E3A2E; --correctText:#5FD9A4; --incorrectBg:#3B2323; --incorrectText:#F28B8B;
+  }
+  body[data-theme="accessible"]{
+    --pageBg:#FDF6E3; --text:#3B3A36; --secondary:#6B675D; --mutedLabel:#757161; --wordmark:#8A8574;
+    --cardBg:#FFFBEF; --cardBorder:#E8DCC0; --badgeBg:#F3E9D2; --badgeText:#6B675D;
+    --accent:#6B4A94; --accentBg:#F1EAF7; --accentBadgeBg:#E6D9F0; --accentText:#5A3D7D;
+    --navDoneBorder:#3B3A36; --navDoneText:#3B3A36; --navDoneBg:#FFFBEF;
+    --navLockedBg:#EFE6CE; --navLockedText:#B3A98C;
+    --iconBg:#FFFBEF; --iconBorder:#E8DCC0; --iconColor:#3B3A36;
+    --correctBg:#E9E4CC; --correctText:#4A5D3A; --incorrectBg:#F1DCCB; --incorrectText:#8A4A2E;
+  }
+  body[data-theme="ocean"]{
+    --pageBg:#F3F6FB; --text:#182233; --secondary:#5C6B84; --mutedLabel:#656F7F; --wordmark:#8A97AC;
+    --cardBg:#FFFFFF; --cardBorder:#DCE4F0; --badgeBg:#EAF0FA; --badgeText:#5C6B84;
+    --accent:#1D6FE0; --accentBg:#E9F1FE; --accentBadgeBg:#D6E7FD; --accentText:#1B67D2;
+    --navDoneBorder:#182233; --navDoneText:#182233; --navDoneBg:#FFFFFF;
+    --navLockedBg:#E4EAF3; --navLockedText:#A8B4C7;
+    --iconBg:#FFFFFF; --iconBorder:#DCE4F0; --iconColor:#182233;
+    --correctBg:#E1F3EC; --correctText:#0F9D6C; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="forest"]{
+    --pageBg:#F2F8F6; --text:#122420; --secondary:#4E6A61; --mutedLabel:#5D766E; --wordmark:#7FA096;
+    --cardBg:#FFFFFF; --cardBorder:#D8EAE3; --badgeBg:#E6F3EE; --badgeText:#4E6A61;
+    --accent:#0E8F72; --accentBg:#E4F5EF; --accentBadgeBg:#CFEEE3; --accentText:#0A7D62;
+    --navDoneBorder:#122420; --navDoneText:#122420; --navDoneBg:#FFFFFF;
+    --navLockedBg:#DEEEE7; --navLockedText:#9BBBB0;
+    --iconBg:#FFFFFF; --iconBorder:#D8EAE3; --iconColor:#122420;
+    --correctBg:#DCEFE6; --correctText:#0E8F72; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+  body[data-theme="plum"]{
+    --pageBg:#F7F2FA; --text:#28183A; --secondary:#6F5C82; --mutedLabel:#796A88; --wordmark:#9987AD;
+    --cardBg:#FFFFFF; --cardBorder:#E7DAF0; --badgeBg:#F1E7F7; --badgeText:#6F5C82;
+    --accent:#8034C2; --accentBg:#F1E6FA; --accentBadgeBg:#E4D0F5; --accentText:#8034C2;
+    --navDoneBorder:#28183A; --navDoneText:#28183A; --navDoneBg:#FFFFFF;
+    --navLockedBg:#EBDFF3; --navLockedText:#B49FC6;
+    --iconBg:#FFFFFF; --iconBorder:#E7DAF0; --iconColor:#28183A;
+    --correctBg:#E7E0F2; --correctText:#5A3D7D; --incorrectBg:#FCE8E6; --incorrectText:#DC2626;
+  }
+
+
+  *{box-sizing:border-box} html,body{margin:0;padding:0}
+  body{background:var(--pageBg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 18px 26px}
+  .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .hdr-title{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--wordmark)}
+  .icon-btn{width:40px;height:40px;border-radius:999px;border:1.5px solid var(--iconBorder);background:var(--iconBg);color:var(--iconColor);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+  .card{background:var(--cardBg);border:1.5px solid var(--cardBorder);border-radius:16px;padding:16px}
+  .dia-card{padding:8px;background:#fff;position:sticky;top:10px}
+  .cellname{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#555;text-align:center;padding:4px 0 2px;min-height:22px}
+  #dia{width:100%;height:auto;display:block;max-height:78vh;margin:0 auto}
+  .hlbox{fill:#f97316;fill-opacity:.12;stroke:#f97316;stroke-width:3.5;stroke-dasharray:9 6;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{fill-opacity:.24}}
+  .flow{stroke-dasharray:10 8;animation:flow .9s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-18}}
+  .badge{display:inline-block;font-family:'Space Mono',monospace;font-size:12px;padding:5px 11px;border-radius:999px;background:var(--accentBadgeBg);color:var(--accentText)}
+  h1{font-size:24px;line-height:1.25;margin:10px 0 8px}
+  .txt{font-size:17px;line-height:1.5;margin:0 0 12px}
+  .reveal{font:inherit;font-weight:700;font-size:15.5px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1.5px dashed var(--cardBorder);background:var(--badgeBg);color:var(--text);cursor:pointer}
+  .reveal:hover{border-style:solid}
+  .reveal small{display:block;font-weight:400;font-size:13px;color:var(--secondary);margin-top:2px}
+  .examcard{border-radius:12px;padding:10px 12px;background:var(--badgeBg);font-size:17px;line-height:1.55;margin:0 0 10px}
+  .examcard .lbl,.also .lbl{display:block;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--secondary);margin-bottom:3px}
+  .also{font-size:15.5px;line-height:1.5;margin:0 0 12px;padding:0 2px}
+  .utog{font:inherit;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;margin:0 0 12px;border-radius:999px;border:1.5px solid var(--cardBorder);background:var(--cardBg);color:var(--text);cursor:pointer}
+  .utog::before{content:"";width:30px;height:18px;border-radius:999px;background:var(--badgeBg);border:1.5px solid var(--cardBorder);box-shadow:inset -12px 0 0 2px var(--cardBg)}
+  .utog[aria-pressed="true"]{border-color:#7c3aed}
+  .utog[aria-pressed="true"]::before{background:#7c3aed;border-color:#7c3aed;box-shadow:inset 12px 0 0 2px var(--cardBg)}
+  .ctl{display:flex;align-items:center;gap:10px}
+  .nav{flex:0 0 46px;height:46px;border-radius:999px;border:1.5px solid var(--cardBorder);background:var(--cardBg);color:var(--text);font-size:20px;cursor:pointer}
+  .nav:disabled{opacity:.35;cursor:default}
+  input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:var(--badgeBg);outline:none;margin:0;touch-action:pan-y}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--accent);border:4px solid var(--cardBg);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--accent);border:4px solid var(--cardBg);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+  input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--accent);outline-offset:2px}
+  .ticks{display:flex;justify-content:space-between;padding:6px 56px 0;font-family:'Space Mono',monospace;font-size:11px;color:var(--mutedLabel)}
+  .hint{font-size:13px;color:var(--secondary);margin:10px 0 0}
+  @media (prefers-reduced-motion: reduce){ .hlbox,.flow{animation:none} }
+  @media (max-width:720px){
+    .wrap{padding:12px 12px 20px} .grid{grid-template-columns:1fr;gap:12px}
+    .dia-card{position:static} #dia{max-height:46vh}
+    h1{font-size:21px} .txt,.answer,.examcard{font-size:16px} .ticks{padding:6px 54px 0}
+  }
+  .hid{display:none}
+  .answer{border-radius:12px;padding:10px 12px 11px;border:1.5px solid var(--cardBorder);border-left:7px solid #22c55e;font-size:17px;line-height:1.5;margin:0 0 12px}
+  .answer p{margin:0} .answer p + p{margin-top:8px}
+  .key{color:#15803d;font-weight:700} body[data-theme="dark"] .key{color:#86efac}
+  .reveal{margin:0 0 14px}
+  .link2{font-size:13px;color:var(--secondary);margin:-4px 0 12px}
+
+  /* this explainer only */
+  #dia{max-height:none} .intro #dia{max-height:360px}
+  .intro .grid{grid-template-columns:1fr;gap:12px} .intro .dia-card{position:static}
+  .intro #utog{display:none}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 0}
+  .chip{font:inherit;font-size:14px;line-height:1.25;text-align:left;padding:7px 10px;border-radius:10px;border:2px solid #d8d3c6;background:#fff;color:#444;cursor:pointer}
+  .chip b{display:block;font-size:15px}
+  .chip:disabled{cursor:default}
+  .chip.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  .cap{color:#222;font-size:20px;line-height:1.35;font-weight:600;text-align:center;margin:8px 6px;min-height:28px}
+  .play.go{background:#1d4ed8;color:#fff} body:not(.intro) .play.go{display:none}
+  .bar{display:flex;gap:10px;justify-content:center;padding:2px 0 6px}
+  .play{font:inherit;font-weight:700;font-size:15px;min-width:112px;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #1d4ed8;background:#fff;color:#1d4ed8;cursor:pointer}
+  .chip:focus-visible,.play:focus-visible{outline:3px solid #f97316;outline-offset:2px}
+  @media (max-width:720px){ .chip{font-size:12px;padding:6px 7px} .chip b{font-size:13px} .cap{font-size:17px;min-height:46px} }
+</style></head>
+<body data-theme="light">
+<div class="wrap">
+  <div class="hdr"><span class="hdr-title">Mitosis and the cell cycle explorer</span>
+    <button class="icon-btn" id="themeBtn" aria-label="Change colour theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
+  <div class="grid">
+    <div class="card dia-card">
+      <svg id="dia" xmlns="http://www.w3.org/2000/svg" viewBox="-300 -300 600 600" role="img"></svg>
+      <p class="cap" id="cap"></p>
+      <div class="bar" id="bar"><button class="play" id="play" type="button"></button><button class="play go" id="go" type="button">Step by step ›</button></div>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-t="2.2"><b>Stage 1</b>Growth and DNA replication</button>
+        <button class="chip" type="button" data-t="9.8"><b>Stage 2</b>Mitosis</button>
+        <button class="chip" type="button" data-t="17"><b>Stage 3</b>The cytoplasm and cell membrane divide</button>
+      </div>
+    </div>
+    <div class="side"><div class="card">
+      <span class="badge" id="badge"></span>
+      <h1 id="head"></h1>
+      <p class="txt" id="txt"></p>
+      <button class="utog" id="utog" type="button" aria-pressed="false">Show answers straight away</button>
+      <div id="out" aria-live="polite"></div>
+      <div class="ctl">
+        <button class="nav" id="prev" aria-label="Previous screen">‹</button>
+        <input type="range" id="slider" min="0" max="7" step="1" value="0" aria-label="Screen">
+        <button class="nav" id="next" aria-label="Next screen">›</button>
+      </div>
+      <div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+      <p class="hint" id="hint"></p>
+    </div></div>
+  </div>
+</div>
+<script>
+/* ===== WORDS =====
+   scene: "loop" (whole animation), "clip" (one part of it, from..to seconds), "heal", "result", "where"
+   before/after = the caption under the picture before and after the answer is shown */
+function k(s){ return "<span class='key'>" + s + "</span>"; }
+var STEPS = [
+ {scene:"loop", h:"Watch one cell become two",
+  t:"Watch the cell a few times. What changes in each stage? When you are ready, press the <b>right arrow</b> to go through it step by step.",
+  also:"This model cell has only <b>4 chromosomes</b>, so you can follow each one. Human body cells have <b>46</b>.",
+  alt:"Animation: a cell drops in, grows, copies its DNA, goes through mitosis and divides into two identical cells, which move off to the left and right"},
+ {scene:"heal", before:"The skin has been cut", after:"New skin cells fill the gap",
+  h:"Why do cells divide?", t:"You cut your finger. A week or two later, the cut has healed.",
+  q:"Where did the new skin cells come from?",
+  a:"<p>Skin cells near the cut " + k("divided") + " to make new skin cells.</p><p>Cells divide in a series of stages called the " + k("cell cycle") + ". It has <b>three</b> main stages.</p>",
+  alt:"Skin with a cut in it", alt2:"New skin cells fill the cut until it has healed"},
+ {scene:"clip", stage:1, from:1.8, to:6.1, still:1.8, before:"One skin cell near the cut", after:"The cell grows and makes more parts",
+  h:"Stage 1: the cell gets ready", t:"This cell is going to become two cells. Each new cell will need enough sub-cellular structures to work properly.",
+  q:"What must the cell do first?",
+  a:"<p>The cell " + k("grows") + ".</p><p>It makes " + k("more sub-cellular structures") + ", such as <b>ribosomes</b> and <b>mitochondria</b>.</p>",
+  exl:"Real exam question: Foundation, June 2022, 1 mark", ex:"Complete the sentence. Before mitosis occurs, the cell … <b>Answer: grows</b>",
+  alt:"One cell with a nucleus, a few mitochondria and ribosomes", alt2:"The cell grows, and its mitochondria and ribosomes double in number"},
+ {scene:"clip", stage:1, from:6, to:9.6, still:6, zoom:1, before:"4 chromosomes in the nucleus", after:"Two copies of each chromosome",
+  h:"Stage 1: the DNA is copied", t:"Look inside the nucleus. Chromosomes are made of DNA. Both new cells will need a full set.",
+  q:"What must happen to the DNA?",
+  a:"<p>The " + k("DNA replicates") + " (is copied) to form " + k("two copies of each chromosome") + ".</p><p>The two copies stay joined for now, so each chromosome looks like an <b>X</b>.</p>",
+  exl:"Real exam question: Foundation, June 2022, 1 mark", ex:"Complete the sentence. The genetic material in the cell doubles when the DNA … <b>Answer: replicates</b>",
+  alt:"Close-up of a nucleus with 4 single chromosomes", alt2:"Each of the 4 chromosomes is copied, so each one becomes an X shape made of two joined copies"},
+ {scene:"clip", stage:2, from:9.6, to:17, still:9.7, before:"There are now two sets of chromosomes", after:"One set goes to each end",
+  h:"Stage 2: mitosis", t:"The cell now has two copies of each chromosome. That makes two full sets.",
+  q:"What happens to the two sets?",
+  a:"<p>" + k("One set of chromosomes is pulled to each end of the cell") + ".</p><p>Then the " + k("nucleus divides") + ", so there are two nuclei.</p>",
+  exl:"Learn this (from the exam spec)", ex:"In mitosis one set of chromosomes is pulled to each end of the cell and the nucleus divides.",
+  alt:"A large cell with 4 X-shaped chromosomes in its nucleus", alt2:"The copies are pulled apart, one set to each end of the cell, and two nuclei form"},
+ {scene:"clip", stage:3, from:16.8, to:21.4, still:16.9, before:"One cell with two nuclei", after:"The cell splits into two",
+  h:"Stage 3: the cell divides", t:"There are two nuclei now, but still only one cell.",
+  q:"What still has to divide?",
+  a:"<p>The " + k("cytoplasm") + " and the " + k("cell membrane") + " divide to form two cells.</p>",
+  also:"<b>Don't mix up stages 2 and 3.</b> The nucleus divides in stage 2. The cytoplasm and cell membrane divide in stage 3.",
+  alt:"One long cell with a nucleus at each end", alt2:"The cell narrows in the middle and splits into two cells"},
+ {scene:"result", before:"How many chromosomes in each new cell?", after:"Two genetically identical cells",
+  h:"The result: two new cells", t:"Compare the two new cells with the cell we started with. A human skin cell starts with 46 chromosomes.",
+  q:"How many chromosomes does each new cell have?",
+  a:"<p>" + k("46") + ", the same as the first cell. The DNA was doubled, and then shared equally.</p><p>The two new cells are " + k("genetically identical") + " to each other and to the first cell.</p>",
+  exl:"Exam-style answer: describe the cell cycle", ex:"The cell grows and makes more ribosomes and mitochondria. The DNA replicates. One set of chromosomes is pulled to each end of the cell and the nucleus divides. The cytoplasm and cell membrane divide to form two identical cells.",
+  alt:"One cell with 46 chromosomes, with arrows to two new cells marked with question marks", alt2:"One cell with 46 chromosomes, with arrows to two identical cells that have 46 chromosomes each"},
+ {scene:"where", before:"Which ones need mitosis?", after:"Mitosis: growth, development and repair",
+  h:"Where does mitosis happen?", t:"In an exam you may be given a situation and asked if mitosis is happening. Ask yourself: <b>are new, identical body cells being made?</b>",
+  q:"Which of these six need mitosis?",
+  a:"<p>The first four. Mitosis is important for the " + k("growth") + " and " + k("development") + " of multicellular organisms, and for " + k("repair") + ".</p><p>A sperm joining an egg is <b>fertilisation</b>. A muscle contracting does not make new cells.</p>",
+  also:"Some organisms also use mitosis for <b>asexual reproduction</b>.",
+  alt:"Six pictures: a child growing, an embryo developing, a cut healing, a root tip growing, a sperm joining an egg and a muscle contracting", alt2:"The child growing, embryo developing, cut healing and root tip growing have ticks. The sperm joining an egg and the muscle contracting have crosses"}
+];
+
+/* ===== THE ANIMATION: one cell, drawn from a clock t (seconds) =====
+   0-2.2 drops in | 2.2-9.8 stage 1 | 9.8-17 stage 2 | 17-21 stage 3 | 21.8-24 both cells leave */
+var LOOP = 24, NS = "http://www.w3.org/2000/svg", PI = Math.PI;
+function lerp(a, b, u){ return a + (b - a)*u; }
+function lin(t, a, b){ return Math.max(0, Math.min(1, (t - a)/(b - a))); }
+function seg(t, a, b){ var u = lin(t, a, b); return u*u*(3 - 2*u); }
+function n1(x){ return Math.round(x*10)/10; }
+var RED = ["#d6336c", "#8f1d45"], BLUE = ["#2f7fd1", "#174a82"];
+// where each chromosome sits in a nucleus: x, y, half length, tilt, colour, then x, y in the grown nucleus (long red + long blue = a pair, short red + short blue = a pair)
+var CHR = [[-24,-7,21,12,RED,-40,-6],[14,-24,21,72,BLUE,16,-39],[24,14,13,-18,RED,36,15],[-3,27,13,62,BLUE,-4,40]];
+var LINE = [-74, -11, 42, 85];                                      // heights when lined up in the middle
+// mitochondria: angle in a normal cell, then angles of the two it becomes in the grown cell (left half, right half)
+var MITO = [[35,128,28],[160,172,80],[275,238,305]];
+var RIB = [[5,84],[60,72],[78,92],[98,70],[118,88],[133,68],[188,70],[205,92],[222,72],[240,90],[300,72],[316,93],[333,70],[350,66]];
+function polar(a, r){ return [r*Math.cos(a*PI/180), r*Math.sin(a*PI/180)]; }
+function mixPolar(a0, r0, a1, r1, u){ var d = ((a1 - a0 + 540) % 360) - 180; return polar(a0 + d*u, lerp(r0, r1, u)); }
+
+function Cell(parent){                                              // keeps its own svg parts and moves them, so it runs smoothly on slow devices
+  var layers = {}, pool = {}, used;
+  this.g = document.createElementNS(NS, "g"); parent.appendChild(this.g);
+  var g = this.g;
+  ["mem","org","nuc","fib","chr","lab"].forEach(function(n){ layers[n] = document.createElementNS(NS, "g"); g.appendChild(layers[n]); });
+  function el(layer, key, tag, attrs, text){
+    key = layer + key; var e = pool[key];
+    if (!e){ e = pool[key] = document.createElementNS(NS, tag); layers[layer].appendChild(e); }
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text !== undefined && e.textContent !== text) e.textContent = text;
+    e.removeAttribute("display"); used[key] = 1;
+  }
+  this.draw = function(t, half, opt){
+    opt = opt || {}; used = {};
+    // --- shape: two circles (radius r, centres +-d) joined by a neck
+    var grow = seg(t, 2.2, 5.8), p = lin(t, 17, 20.4), e = seg(t, 12.4, 15), split = p >= 1, back = seg(t, 20.4, 21.2);
+    p = p*p*(3 - 2*p)*0.5 + p*0.5;
+    var r = lerp(lerp(lerp(104, 147, grow), 128, e), 104, p), d = lerp(lerp(0, 52, e), 112, p) + 12*back;
+    var drop = 0; if (t < 1.7){ var u = lin(t, 0, 1.7) - 1; drop = -(1 - (1 + 2.1*u*u*u + 1.1*u*u))*380; }
+    var out = 0; if (t > 21.8){ var v = lin(t, 21.8, 23.7); out = v*v*(half + 130); }
+    var skin = {fill:"#fde9ea", stroke:"#4a4a4a", "stroke-width":4, "stroke-linejoin":"round"};
+    function mem(key, path, tx){ skin.d = path; skin.transform = "translate(" + n1(tx) + " " + n1(drop) + ")"; el("mem", key, "path", skin); }
+    if (!split){
+      var P;
+      if (d < 0.5) P = "M" + (-r) + ",0A" + r + "," + r + " 0 1 1 " + r + ",0A" + r + "," + r + " 0 1 1 " + (-r) + ",0Z";
+      else {
+        var f = 4000*Math.pow(8.31/4000, Math.pow(p, 0.8)), h = Math.sqrt((r + f)*(r + f) - d*d);   // f = radius of the curve at the waist
+        var x = d - d*r/(r + f), y = h*r/(r + f);
+        P = "M" + n1(-x) + "," + n1(-y) + "A" + n1(f) + "," + n1(f) + " 0 0 0 " + n1(x) + "," + n1(-y) + "A" + n1(r) + "," + n1(r) + " 0 1 1 " + n1(x) + "," + n1(y)
+          + "A" + n1(f) + "," + n1(f) + " 0 0 0 " + n1(-x) + "," + n1(y) + "A" + n1(r) + "," + n1(r) + " 0 1 1 " + n1(-x) + "," + n1(-y) + "Z";
+      }
+      mem("one", P, 0);
+    } else [-1, 1].forEach(function(s){                             // two cells: a small point where they joined shrinks away
+      var P = "", a, q, rr;
+      for (a = 0; a < 72; a++){ q = a*5; if (q > 180) q -= 360; rr = r + 8*(1 - back)*Math.exp(-q*q/200);
+        P += (a ? "L" : "M") + n1(-s*rr*Math.cos(q*PI/180)) + "," + n1(rr*Math.sin(q*PI/180)); }
+      P += "Z";
+      mem("two" + s, P, s*(d + out));
+    });
+    // --- nuclei
+    var one = 1 - seg(t, 10, 11.2), two = seg(t, 14.9, 16.4), nr = lerp(54, 74, grow), nx = lerp(92, d, p);
+    if (split) nx = d;
+    function nucleus(key, x, rad, o){ if (o > 0.01) el("nuc", key, "circle", {cx:n1(x), cy:n1(drop), r:n1(rad), fill:"#efe3f8", stroke:"#5b2a86", "stroke-width":3.5, opacity:n1(o*10)/10}); }
+    nucleus("0", 0, nr, one);
+    [-1, 1].forEach(function(s){ nucleus("n" + s, s*(nx + out), 54, two); });
+    // --- mitochondria and ribosomes
+    var share = 0.5*seg(t, 12.6, 16.4) + 0.5*seg(t, 17, 20.4), mark = {};
+    var room = seg(t, 12.2, 13.4), near = t < 14.9 ? 92*seg(t, 12.4, 14.8) : nx;    // also keep them clear of the moving chromosomes
+    function clear(q, s, m){                                        // keep parts out of the nucleus and inside the cell
+      [[0, nr, one], [-near, 66 - 12*two, room], [near, 66 - 12*two, room]].forEach(function(c){
+        if (c[2] < 0.01) return; var dx = q[0] - c[0], L = Math.sqrt(dx*dx + q[1]*q[1]) || 1, need = c[1] + m + 3;
+        if (L < need){ var g = (need - L)*c[2]/L; q[0] += dx*g; q[1] += q[1]*g; } });
+      var c = s*d, dx = q[0] - c, L = Math.sqrt(dx*dx + q[1]*q[1]), lim = r - m - 6;
+      if (L > lim){ q[0] = c + dx*lim/L; q[1] *= lim/L; }
+      return q;
+    }
+    function place(a0, r0, a1, r1, s, m){
+      var q = mixPolar(a0, r0, a1, r1, grow), home = polar(a0, r0);
+      return clear([lerp(q[0], s*nx + home[0], share), lerp(q[1], home[1], share)], s, m);
+    }
+    MITO.forEach(function(m, i){ [-1, 1].forEach(function(s){
+      if (s === 1 && grow < 0.02) return;
+      var q = place(m[0], 79, s < 0 ? m[1] : m[2], 110, s, 13);
+      var tilt = lerp(m[0] + 90, (s < 0 ? m[1] : m[2]) + 90, grow); tilt = lerp(tilt, m[0] + 90, share);
+      mark["m" + i + s] = q;
+      el("org", "m" + i + s, "use", {href:"#mito", transform:"translate(" + n1(q[0] + s*out) + " " + n1(q[1] + drop) + ") rotate(" + n1(tilt) + ")"});
+    }); });
+    RIB.forEach(function(b, i){ [-1, 1].forEach(function(s){
+      var left = Math.cos(b[0]*PI/180) < 0, mine = left === (s < 0), o = mine ? 1 : seg(t, 2.6 + i*0.2, 3.1 + i*0.2);
+      if (o < 0.02) return;
+      var a1 = mine ? b[0] : 187 - b[0], g0 = mine ? b[0] : a1;     // new ribosomes appear in the other half of the cell
+      var q = mixPolar(g0, b[1], a1, b[1]*1.42, grow), home = polar(b[0], b[1]);
+      q = clear([lerp(q[0], s*nx + home[0], share), lerp(q[1], home[1], share)], s, 4);
+      mark["r" + i + s] = q;
+      el("org", "r" + i + s, "circle", {cx:n1(q[0] + s*out), cy:n1(q[1] + drop), r:n1(3.4*o), fill:"#5a4a3a"});
+    }); });
+    // --- chromosomes
+    var line = seg(t, 10.2, 11.9), pull = seg(t, 12.4, 14.8), settle = seg(t, 14.9, 16.7), fib = seg(t, 11.5, 12.3)*(1 - seg(t, 14.6, 15.4));
+    CHR.forEach(function(c, i){
+      var st = 6.2 + i*0.55, copy = lin(t, st, st + 0.8), open = seg(t, st + 0.75, st + 1.3), big = lerp(1, 1.28, grow);
+      var L = c[2]*lerp(big, 1, pull), rot = lerp(c[3]*(1 - line), c[3], settle);
+      [-1, 1].forEach(function(s){
+        if (s === 1 && copy <= 0) return;
+        var x = lerp(lerp(c[0], c[5], grow), 0, line), y = lerp(lerp(c[1], c[6], grow), LINE[i], line);
+        x = lerp(x, s*92, pull); y = lerp(y, LINE[i]*0.68, pull);
+        x = lerp(x, s*nx + c[0], settle); y = lerp(y, c[1], settle);
+        var gap = (s < 0 ? -1 : 1)*lerp(lerp(0, 4.5, copy > 0 ? 1 : 0), 3.6, open)*(1 - pull)*lin(t, 6.2 + i*0.55, 6.4 + i*0.55);
+        var bend = lerp(lerp(3, s*8, open), -s*13, pull); bend = lerp(bend, 3, settle);
+        var l = s === 1 && copy < 1 ? L*copy : L, bb = s === 1 && copy < 1 ? bend*copy*copy : bend;
+        // the bend is drawn so its middle is the join (centromere)
+        var path = "M" + n1(bb) + "," + n1(-l) + "Q" + n1(-bb) + ",0 " + n1(bb) + "," + n1(l);
+        var tr = "translate(" + n1(x + s*(split ? out : 0)) + " " + n1(y + drop) + ") rotate(" + n1(rot) + ") translate(" + n1(gap) + " 0)";
+        el("chr", "o" + i + s, "path", {d:path, transform:tr, fill:"none", stroke:c[4][1], "stroke-width":10.5, "stroke-linecap":"round"});
+        el("chr", "c" + i + s, "path", {d:path, transform:tr, fill:"none", stroke:c[4][0], "stroke-width":7, "stroke-linecap":"round"});
+        el("chr", "d" + i + s, "circle", {r:3.4, transform:tr, fill:c[4][1]});
+        mark["c" + i + s] = [x + gap, y];
+        if (fib > 0.01) el("fib", "f" + i + s, "line", {x1:n1(s*(d + r - 6)), y1:0, x2:n1(x), y2:n1(y), stroke:"#8a8477", "stroke-width":1.8, opacity:n1(fib*10)/10});
+      });
+    });
+    if (opt.labels) opt.labels(function(key, x, y, text, to, o, col, fs){   // text label with a line to a part
+      if (!(o > 0.02)) return; o = n1(o*10)/10;
+      if (to) { el("lab", key + "l", "line", {x1:x, y1:n1(to[2] !== undefined ? to[2] : y), x2:n1(to[0]), y2:n1(to[1]), stroke:col, "stroke-width":2.5, opacity:o}); }
+      el("lab", key, "text", {x:x, y:y, "text-anchor":"middle", "font-family":"Arial,Helvetica,sans-serif", "font-size":fs || 24, "font-weight":"bold", fill:col, opacity:o, stroke:"#fff", "stroke-width":5, "paint-order":"stroke"}, text);
+    }, mark, d, r);
+    for (var key in pool) if (!used[key]) pool[key].setAttribute("display", "none");
+  };
+}
+var DEFS = "<defs><g id='mito'><ellipse rx='17' ry='9.5' fill='#f4a261' stroke='#a0522d' stroke-width='2'/><polyline points='-12,-5 -8,5 -4,-5 0,5 4,-5 8,5 12,-5' fill='none' stroke='#a0522d' stroke-width='1.7'/></g></defs>";
+function T(x, y, s, fs, col, extra){ return "<text x='" + x + "' y='" + y + "' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='bold' font-size='" + (fs || 24) + "' fill='" + (col || "#222") + "' " + (extra || "") + ">" + s + "</text>"; }
+var GR = "#15803d", OR = "#c2410c", RD = "#b91c1c";
+
+/* skin with a cut; u = how healed it is, 0 to 1 */
+function skin(u){
+  var s = "<rect x='-290' y='-120' width='580' height='330' fill='#fbd9c6'/>", row, i, gaps = [];
+  for (row = 0; row < 6; row++) for (i = -5; i < 6; i++){
+    var x = i*56 + (row % 2)*28, y = -92 + row*54, half = 150 - row*32, cut = half > 0 && Math.abs(x) < half;
+    if (x < -262 || x > 262) continue;
+    var born = cut ? (5 - row)*0.16 + (1 - Math.abs(x)/150)*0.14 : -1, z = cut ? seg(u, born, born + 0.14) : 1;
+    if (cut) gaps.push([x, y]);
+    if (z < 0.02) continue;
+    s += "<g transform='translate(" + x + " " + y + ") scale(" + n1(z*10)/10 + ")'><rect x='-26' y='-24' width='52' height='48' rx='14' fill='" + (cut ? "#bbf7d0" : "#fdeee6") + "' stroke='" + (cut ? GR : "#a65a3a") + "' stroke-width='2.5'/><circle r='9.5' fill='#8a4fb0'/></g>";
+  }
+  var hole = "";
+  if (u < 1) for (row = 0; row < 5; row++){ var w = 150 - row*32 + 2; hole += "<rect x='" + (-w) + "' y='" + (-122 + row*54) + "' width='" + 2*w + "' height='55' fill='#fff'/>"; }
+  return [hole, s];
+}
+function healScene(u){
+  var p = skin(u), bg = p[1].slice(0, p[1].indexOf("/>") + 2), cells = p[1].slice(bg.length);
+  return bg + "<g opacity='" + (1 - seg(u, 0.75, 1)) + "'>" + p[0] + "</g>" + cells + T(-215, -145, "Skin") + "<g opacity='" + (1 - seg(u, 0.7, 0.9)) + "'>" + T(0, -145, "Cut") + "</g>"
+    + "<g opacity='" + seg(u, 0.8, 1) + "'>" + T(0, -145, "New skin cells", 24, GR) + "</g>";
+}
+
+/* six situations */
+function whereScene(after){
+  function person(x, y, z){ return "<g transform='translate(" + x + " " + y + ") scale(" + z + ")' stroke='#4a4a4a' stroke-width='3' stroke-linejoin='round'><rect x='-13' y='-36' width='11' height='36' rx='4' fill='#3b5b8c'/><rect x='2' y='-36' width='11' height='36' rx='4' fill='#3b5b8c'/><path d='M-14,-76 L-27,-46 M14,-76 L27,-46' stroke='#c98d68' stroke-width='8' stroke-linecap='round'/><rect x='-16' y='-82' width='32' height='48' rx='9' fill='#f2b84b'/><circle cy='-98' r='16' fill='#e8b48f'/></g>"; }
+  function c(x, y, r, f){ return "<circle cx='" + x + "' cy='" + y + "' r='" + r + "' fill='" + (f || "#fde9ea") + "' stroke='#4a4a4a' stroke-width='2.5'/><circle cx='" + x + "' cy='" + y + "' r='" + r*0.38 + "' fill='#c9a0dc' stroke='#5b2a86' stroke-width='1.8'/>"; }
+  function arr(x1, x2, y){ return "<path d='M" + x1 + "," + y + "H" + x2 + "m-9,-8l9,8l-9,8' fill='none' stroke='#4a4a4a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>"; }
+  var i, s, embryo = c(-78, -4, 25) + arr(-42, -14, -4), root, cut = "", muscle;
+  [[0,0],[21,0],[-21,0],[10,18],[-10,18],[10,-18],[-10,-18]].forEach(function(p){ embryo += c(52 + p[0]*1.25, -4 + p[1]*1.25, 14); });
+  [[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1],[0,1]].forEach(function(p){ cut += "<rect x='" + (p[0]*60 - 27) + "' y='" + (p[1]*36 - 21) + "' width='54' height='32' rx='10' fill='#fdeee6' stroke='#a65a3a' stroke-width='2.5'/><circle cx='" + p[0]*60 + "' cy='" + (p[1]*36 - 5) + "' r='6' fill='#8a4fb0'/>"; });
+  cut += "<path d='M-30,-60 L0,14 L30,-60' fill='none' stroke='#b91c1c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>";
+  root = "<rect x='-110' y='-58' width='220' height='110' rx='8' fill='#ead9c0'/><path d='M-20,-58 V14 Q-18,42 0,46 Q18,42 20,14 V-58 Z' fill='#f7efd9' stroke='#a5835a' stroke-width='3'/><g stroke='#a5835a' stroke-width='2'>";
+  for (i = 0; i < 6; i++) root += "<path d='M-20," + (-44 + i*13) + "H20'/>";
+  root += "<path d='M0,-58V34'/></g><path d='M52,-26V28m-9,-10l9,10l9,-10' fill='none' stroke='#4a4a4a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>";
+  var sperm = c(34, -4, 40, "#fdf0d5") + "<path d='M-34,-4 q-12,-12 -22,0 t-22,0 t-22,0' fill='none' stroke='#4a4a4a' stroke-width='3.5' stroke-linecap='round'/><ellipse cx='-22' cy='-4' rx='15' ry='9' fill='#9fc3ea' stroke='#4a4a4a' stroke-width='2.5'/>";
+  function band(x, w, h){ return "<path d='M" + (x - w) + ",-4 Q" + x + "," + (-4 - h) + " " + (x + w) + ",-4 Q" + x + "," + (-4 + h) + " " + (x - w) + ",-4Z' fill='#e07a72' stroke='#8a2f28' stroke-width='3'/><path d='M" + (x - w*0.6) + ",-4H" + (x + w*0.6) + "' stroke='#8a2f28' stroke-width='2'/>"; }
+  muscle = band(-62, 48, 26) + arr(-6, 18, -4) + band(66, 34, 52);
+  var pics = [[person(-55, 50, 0.6) + arr(-24, 8, 0) + person(52, 50, 0.95), "Child growing taller", 1], [embryo, "Embryo developing", 1], [cut, "Cut healing", 1], [root, "Root tip growing", 1], [sperm, "Sperm joining an egg", 0], [muscle, "Muscle contracting", 0]];
+  s = "";
+  pics.forEach(function(p, i){
+    var x = i % 2 ? 148 : -148, y = -196 + Math.floor(i/2)*196, col = after ? (p[2] ? GR : RD) : "#d8d3c6";
+    s += "<g transform='translate(" + x + " " + y + ")'><rect x='-140' y='-92' width='280' height='184' rx='14' fill='#fff' stroke='" + col + "' stroke-width='" + (after ? 4 : 2.5) + "'/><g transform='translate(0 -12)'>" + p[0] + "</g>" + T(0, 78, p[1], 23)
+      + (after ? "<g transform='translate(116 -68)'><circle r='19' fill='" + col + "'/><path d='" + (p[2] ? "M-8,1l6,7l11,-14" : "M-7,-7l14,14M7,-7l-14,14") + "' fill='none' stroke='#fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></g>" : "") + "</g>";
+  });
+  return s;
+}
+
+/* ===== PAGE ===== */
+var $ = function(id){ return document.getElementById(id); };
+var dia = $("dia"), slider = $("slider"), utog = $("utog"), chips = [].slice.call(document.querySelectorAll(".chip"));
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var all = false; try { all = localStorage.getItem("mx_show_all") === "1"; } catch(e){}
+if (/reveal/.test(location.hash)) all = true;
+var freeze = parseFloat((location.hash.match(/[&#]t=([\d.]+)/) || [])[1]);
+var cur = 0, shown = false, playing = !reduce, clock = 0, last = 0, cell = null, half = 300, box, lastCap = "";
+dia.innerHTML = DEFS + "<rect id='bg' x='-600' y='-400' width='1200' height='800' fill='#fff'/><g id='sc'></g>";
+var sc = $("sc");
+function capText(t){
+  if (t < 2.2) return "Here is one cell";
+  if (t < 6) return "The cell grows and makes more ribosomes and mitochondria";
+  if (t < 9.8) return "The DNA replicates to form two copies of each chromosome";
+  if (t < 14.9) return "One set of chromosomes is pulled to each end of the cell";
+  if (t < 17) return "The nucleus divides";
+  if (t < 20.6) return "The cytoplasm and cell membrane divide";
+  return "Now there are two identical cells";
+}
+function setCap(s){ if (s !== lastCap){ $("cap").textContent = lastCap = s; } }
+function labelsFor(i, t){
+  if (i === 2) return t < 5.2 ? null : function(L, m){ var o = seg(t, 5.2, 5.9); L("a", -125, -205, "More mitochondria", [m["m2-1"][0], m["m2-1"][1], -198], o, OR); L("b", 140, 222, "More ribosomes", [m["r21"][0], m["r21"][1] + 3, 202], o, "#5a4a3a"); };
+  if (i === 3) return t < 8.9 ? null : function(L, m){ L("a", 0, -92, "Two copies, still joined", [m["c01"][0], m["c01"][1] - 14, -88], seg(t, 8.9, 9.3), GR, 13); };
+  if (i === 4) return function(L, m, d, r){
+    L("a", -140, -175, "One set", null, seg(t, 14.4, 15), GR); L("b", 140, -175, "One set", null, seg(t, 14.4, 15), GR);
+    L("c", 0, 190, "Two nuclei", null, seg(t, 16.2, 16.8), "#5b2a86"); };
+  if (i === 5) return function(L, m, d, r){ L("a", 0, 180, "Two cells", null, seg(t, 20.8, 21.3), GR); };
+}
+function draw(){
+  var s = STEPS[cur], t = clock, on = 0;
+  if (s.scene === "loop"){
+    cell.draw(t, half); setCap(capText(t));
+    on = t < 2.2 || t >= 21.2 ? 0 : t < 9.8 ? 1 : t < 17 ? 2 : 3;
+  } else if (s.scene === "clip"){
+    t = shown ? Math.min(s.to, s.from + clock) : s.still;
+    cell.draw(t, half, {labels: shown ? labelsFor(cur, t) : null}); on = s.stage;
+    cell.g.setAttribute("opacity", shown ? Math.min(1, 0.25 + clock*3) : 1);
+  } else if (s.scene === "heal") sc.innerHTML = healScene(shown ? lin(clock, 0.6, 6) : 0);
+  chips.forEach(function(c, i){ c.classList.toggle("on", on === i + 1); });
+}
+function len(){ var s = STEPS[cur]; return s.scene === "loop" ? LOOP : s.scene === "heal" ? 8.5 : s.to - s.from + 2.8; }   // steps hold their last picture before repeating
+function moving(){ var s = STEPS[cur]; return s.scene === "loop" || (shown && (s.scene === "clip" || s.scene === "heal")); }
+function tick(now){
+  var dt = Math.min(0.05, (now - last)/1000 || 0); last = now;
+  if (playing && moving() && isNaN(freeze)){ clock += dt; if (clock >= len()) clock = 0; draw(); }
+  requestAnimationFrame(tick);
+}
+function setPlay(p){ playing = p; $("play").textContent = p ? "❚❚ Pause" : "▶ Play"; }
+$("play").onclick = function(){ setPlay(!playing); };
+chips.forEach(function(c){ c.onclick = function(){ if (STEPS[cur].scene === "loop"){ clock = +c.dataset.t + 0.01; draw(); } }; });
+
+function view(){
+  var s = STEPS[cur], small = window.innerWidth <= 720;
+  box = s.scene === "loop" ? (small ? [-240, -205, 480, 410] : [-450, -205, 900, 410]) : s.zoom ? [-125, -115, 250, 230] : s.scene === "clip" ? [-250, -235, 500, 470] : s.scene === "heal" ? [-290, -180, 580, 400] : [-300, -300, 600, 600];
+  half = box[2]/2; dia.setAttribute("viewBox", box.join(" "));
+}
+function resultScene(){
+  sc.innerHTML = "<g id='r1' transform='translate(0 -178) scale(.92)'></g><g id='r2' transform='translate(0 118) scale(1.02)'></g><g id='r3'></g>";
+  new Cell($("r1")).draw(2, 300); new Cell($("r2")).draw(21.5, 300);
+  var a = "<g fill='none' stroke='#4a4a4a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path d='M-72,-82L-102,-16m-5,-17l5,17l15,-10'/><path d='M72,-82L102,-16m5,-17l-5,17l-15,-10'/></g>" + T(205, -172, "46 chromosomes", 22);
+  a += shown ? T(-126, 262, "46 chromosomes", 23, GR) + T(126, 262, "46 chromosomes", 23, GR) : T(-126, 268, "?", 40, "#8a8477") + T(126, 268, "?", 40, "#8a8477");
+  $("r3").innerHTML = a;
+}
+function show(i, open){
+  cur = i; var s = STEPS[i], loop = s.scene === "loop"; shown = loop || all || !!open;
+  document.body.classList.toggle("intro", loop); view();
+  sc.innerHTML = ""; cell = null; clock = 0; if (loop || s.scene === "clip") cell = new Cell(sc);
+  if (!isNaN(freeze)) clock = s.scene === "clip" ? Math.max(0, freeze - s.from) : freeze;
+  else if (reduce && !playing) clock = loop ? 2 : shown && moving() ? len() - 0.1 : 0;      // reduced motion: start still, on the finished picture
+  if (s.scene === "result") resultScene(); if (s.scene === "where") sc.innerHTML = whereScene(shown);
+  if (!loop) setCap(shown ? s.after : s.before);
+  $("bar").style.display = moving() ? "" : "none";
+  $("chips").style.display = loop || s.scene === "clip" ? "" : "none";
+  chips.forEach(function(c){ c.disabled = !loop; });
+  draw();
+  dia.setAttribute("aria-label", shown && s.alt2 ? s.alt2 : s.alt);
+  $("badge").textContent = "Screen " + (i + 1) + " of " + STEPS.length;
+  $("head").textContent = s.h; $("txt").innerHTML = s.t;
+  utog.setAttribute("aria-pressed", all ? "true" : "false");
+  var h = "";
+  if (!shown) h = "<button class='reveal' id='rev' type='button'>" + s.q + "<small>Think first, then tap to see</small></button>";
+  else {
+    if (s.a) h = "<div class='answer'>" + s.a + "</div>";
+    if (s.ex) h += "<div class='examcard'><span class='lbl'>" + s.exl + "</span>" + s.ex + "</div>";
+    if (s.also) h += "<p class='also'><span class='lbl'>" + (loop ? "About this model" : "Also") + "</span>" + s.also + "</p>";
+  }
+  $("out").innerHTML = h;
+  if ($("rev")) $("rev").onclick = function(){ show(cur, true); $("next").focus({preventScroll:true}); };
+  $("hint").textContent = loop ? "The animation repeats until you move on. Tap a stage to jump to it." : "Think of the answer before you tap. Move the slider to jump to any screen.";
+  $("prev").disabled = i === 0; $("next").disabled = i === STEPS.length - 1 && shown;
+  $("next").setAttribute("aria-label", shown ? "Next screen" : "Show the answer");
+  slider.value = i; slider.setAttribute("aria-valuetext", "Screen " + (i + 1) + ": " + s.h);
+  postHeight();
+}
+utog.onclick = function(){ all = !all; try { localStorage.setItem("mx_show_all", all ? "1" : "0"); } catch(e){} show(cur); };
+slider.addEventListener("input", function(){ show(+slider.value); });
+function back(){ show(Math.max(0, cur - 1)); }
+function next(){
+  // andy's rule: the arrow must not skip a hidden answer. First click reveals it, the next click moves on
+  if (!shown) show(cur, true); else if (cur < STEPS.length - 1) show(cur + 1);
+}
+$("prev").onclick = back; $("next").onclick = next; $("go").onclick = next;
+document.addEventListener("keydown", function(e){                    // keyboard and presentation clickers
+  if (e.target === slider || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown"){ e.preventDefault(); next(); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); back(); }
+});
+var THEMES = ["light","dark","accessible","ocean","forest","plum"];
+function setTheme(t){ document.body.setAttribute("data-theme", THEMES.indexOf(t) < 0 ? "light" : t); }
+try { setTheme(localStorage.getItem("mcq_theme") || "light"); } catch(e){}
+$("themeBtn").onclick = function(){
+  var t = THEMES[(THEMES.indexOf(document.body.getAttribute("data-theme")) + 1) % THEMES.length];
+  setTheme(t); try { localStorage.setItem("mcq_theme", t); } catch(e){}
+};
+window.addEventListener("storage", function(e){ if (e.key === "mcq_theme" && e.newValue) setTheme(e.newValue); });
+var lastH = 0;
+function postHeight(){ requestAnimationFrame(function(){ var h = document.body.scrollHeight; if (h !== lastH){ lastH = h; try { parent.postMessage({ mcqWidgetHeight: h }, "*"); } catch(e){} } }); }
+window.addEventListener("resize", function(){ view(); draw(); postHeight(); }); window.addEventListener("load", postHeight);
+setPlay(playing);
+var start = parseInt((location.hash.match(/step=(\d+)/) || [])[1], 10);
+show(start >= 1 && start <= STEPS.length ? start - 1 : 0);
+requestAnimationFrame(tick);
+</script>
+</body></html>
