@@ -377,6 +377,7 @@ var F4114 = "4.1.1 Cell structure/4.1.1.4 Cell differentiation";
 var F4115 = "4.1.1 Cell structure/4.1.1.5 Microscopy";
 var F4121 = "4.1.2 Cell division/4.1.2.1 Chromosomes";
 var F4122 = "4.1.2 Cell division/4.1.2.2 Mitosis and the cell cycle";
+var F4123 = "4.1.2 Cell division/4.1.2.3 Stem cells";
 
 /* EXAM: exam style question papers, the 4th tab on a sub-topic page.
    spec number -> [[name, url, number of questions, total marks]].
@@ -398,7 +399,8 @@ var EXAM = {
   "4.1.1.4": [["Cell differentiation", bio(F4114, "04 - 4.1.1.4-cell-differentiation.html"), 10, 25]],
   "4.1.1.5": [["Microscopy", bio(F4115, "08 - 4.1.1.5-microscopy.html"), 10, 25]],
   "4.1.2.1": [["Chromosomes", bio(F4121, "02 - 4.1.2.1-chromosomes.html"), 10, 25]],
-  "4.1.2.2": [["Mitosis and the cell cycle", bio(F4122, "04 - 4.1.2.2-mitosis-cell-cycle.html"), 10, 25]]
+  "4.1.2.2": [["Mitosis and the cell cycle", bio(F4122, "04 - 4.1.2.2-mitosis-cell-cycle.html"), 10, 25]],
+  "4.1.2.3": [["Stem cells", bio(F4123, "06 - 4.1.2.3-stem-cells.html"), 10, 25]]
 };
 function examList(code) { return (EXAM[code] || []).filter(function (x) { return x[1]; }); }
 
@@ -409,7 +411,9 @@ var LEARN = {
   "4.1.1.4": [["Cell differentiation explorer", bio(F4114, "01 - cell-differentiation-explainer.html")]],
   "4.1.1.5": [["Light and electron microscopes", bio(F4115, "02 - microscope-comparison-explainer.html")],
               ["Calculating magnification", bio(F4115, "04 - calculating-magnification-explainer.html")]],
-  "4.1.2.2": [["Watch a cell divide: mitosis step by step", bio(F4122, "03 - mitosis-explainer.html")]]
+  "4.1.2.2": [["Watch a cell divide: mitosis step by step", bio(F4122, "03 - mitosis-explainer.html")]],
+  "4.1.2.3": [["Stem cells in animals (e.g. humans)", bio(F4123, "01 - stem-cells-animals-explainer.html")],
+              ["Stem cells in plants (meristems)", bio(F4123, "02 - stem-cells-plants-explainer.html")]]
 };
 
 var QUIZZES = {
@@ -440,7 +444,9 @@ var QUIZZES = {
   "4.1.2.1": [["Chromosomes", bio(F4121, "01 - chromosomes.html")]],
   "4.1.2.2": [["Where do new cells come from?", bio(F4122, "01 - new-cells.html")],
               ["Mitosis", bio(F4122, "02 - mitosis.html")]],
-  "4.1.2.3": "",
+  "4.1.2.3": [["Human stem cells", bio(F4123, "03 - stem-cells-human.html")],
+              ["Plant stem cells", bio(F4123, "04 - stem-cells-plants.html")],
+              ["Stem cells in medicine", bio(F4123, "05 - stem-cells-medicine.html")]],
   "4.1.3.1": "", "4.1.3.2": "", "4.1.3.3": "",
   "4.1": "",  /* whole-topic quiz */
   /* Working scientifically: key is "WS" + statement number, e.g. "WS2.3" */
@@ -836,6 +842,9 @@ function specBox(s, know) {
 // ---------- Sub-topic page: 1 Know it / 2 Learn it / 3 Test it ----------
 // Each section starts closed (Know it's Show button flashes). The tiles at the top open a section and jump to it; tap again to close.
 var QUIZ_KIND = {   // optional second line under a quiz button, by quiz name (falls back to "Quiz")
+  "Human stem cells": "True or false, pictures and more",
+  "Plant stem cells": "Meristems and cloning",
+  "Stem cells in medicine": "Therapeutic cloning, risks and objections",
   "Animal cell": "Label the diagram", "Animal cells: name the part": "Name the part from its job", "Animal cell: find the label": "Find the label",
   "Plant cell": "Label the diagram", "Plant cells: name the part": "Name the part from its job", "Plant cell: find the label": "Find the label",
   "Animal or plant? (timed sort)": "Timed sort", "Estimating size": "Estimate the size", "Label the microscope": "Drag and drop",
